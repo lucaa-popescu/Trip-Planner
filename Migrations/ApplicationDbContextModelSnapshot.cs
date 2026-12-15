@@ -86,6 +86,11 @@ namespace TripPlanner.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -137,6 +142,10 @@ namespace TripPlanner.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("IdentityUser");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -224,6 +233,154 @@ namespace TripPlanner.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.Activitate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CalatorieId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DataActivitate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descriere")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titlu")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("UtilizatorAtribuitId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CalatorieId");
+
+                    b.HasIndex("UtilizatorAtribuitId");
+
+                    b.ToTable("Activitati");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Calatorie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AutorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("DataInceput")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataSfarsit")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descriere")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Destinatie")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("Media")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titlu")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UrlMedia")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AutorId");
+
+                    b.ToTable("Calatorii");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Comentariu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivitateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AutorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivitateId");
+
+                    b.HasIndex("AutorId");
+
+                    b.ToTable("Comentarii");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ParticipantCalatorie", b =>
+                {
+                    b.Property<int>("CalatorieId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UtilizatorId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CalatorieId", "UtilizatorId");
+
+                    b.HasIndex("UtilizatorId");
+
+                    b.ToTable("ParticipantiCalatorii");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Utilizator", b =>
+                {
+                    b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityUser");
+
+                    b.Property<bool>("ContActiv")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Nume")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasDiscriminator().HasValue("Utilizator");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -273,6 +430,96 @@ namespace TripPlanner.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Activitate", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Calatorie", "Calatorie")
+                        .WithMany("Activitati")
+                        .HasForeignKey("CalatorieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.Utilizator", "UtilizatorAtribuit")
+                        .WithMany("Activitati")
+                        .HasForeignKey("UtilizatorAtribuitId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Calatorie");
+
+                    b.Navigation("UtilizatorAtribuit");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Calatorie", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Utilizator", "Autor")
+                        .WithMany("Calatorii")
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Autor");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Comentariu", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Activitate", "Activitate")
+                        .WithMany("Comentarii")
+                        .HasForeignKey("ActivitateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.Utilizator", "Autor")
+                        .WithMany("Comentarii")
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Activitate");
+
+                    b.Navigation("Autor");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ParticipantCalatorie", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Calatorie", "Calatorie")
+                        .WithMany("Participanti")
+                        .HasForeignKey("CalatorieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TripPlanner.Models.Utilizator", "Utilizator")
+                        .WithMany("ParticipantiCalatorii")
+                        .HasForeignKey("UtilizatorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Calatorie");
+
+                    b.Navigation("Utilizator");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Activitate", b =>
+                {
+                    b.Navigation("Comentarii");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Calatorie", b =>
+                {
+                    b.Navigation("Activitati");
+
+                    b.Navigation("Participanti");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.Utilizator", b =>
+                {
+                    b.Navigation("Activitati");
+
+                    b.Navigation("Calatorii");
+
+                    b.Navigation("Comentarii");
+
+                    b.Navigation("ParticipantiCalatorii");
                 });
 #pragma warning restore 612, 618
         }
