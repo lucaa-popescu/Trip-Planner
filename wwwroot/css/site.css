@@ -1,31 +1,420 @@
+﻿/* wwwroot/css/site.css — TripPlanner Travel Journal & Route Theme */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --tp-paper: #FAF6EE;
+    --tp-paper-alt: #F2EBD9;
+    --tp-surface: #FFFDF9;
+    --tp-ink: #1E292B;
+    --tp-muted: #5B6668;
+    --tp-pine: #245247;
+    --tp-pine-dark: #183A32;
+    --tp-olive: #6C7A59;
+    --tp-terracotta: #B85D43;
+    --tp-sky: #3D6A8E;
+    --tp-border: #DFD5C0;
+}
+
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
+    overflow-x: hidden;
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: var(--tp-paper);
+    background-image: radial-gradient(rgba(36, 82, 71, 0.05) 1px, transparent 1px), linear-gradient(180deg, #FAF6EE 0%, #F5EFE1 100%);
+    background-size: 22px 22px, 100% 100%;
+    color: var(--tp-ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    margin-bottom: 72px;
+    overflow-x: hidden;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Typography */
+.tp-serif {
+    font-family: 'Lora', Georgia, serif;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.tp-handwritten {
+    font-family: 'Caveat', cursive;
+    letter-spacing: 0.01em;
+}
+
+/* Brand compass */
+.tp-compass {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--tp-pine);
+    transition: transform 0.35s ease;
+}
+
+.tp-brand:hover .tp-compass {
+    transform: rotate(35deg);
+}
+
+/* Main hero card stage: full container width, centered, compass tied to the card */
+.tp-hero-wrap {
+    position: relative;
+    width: 100%;
+    margin: 0 auto 2rem auto;
+    padding-top: 0.5rem;
+}
+
+.tp-card-compass {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translate(-28%, -50%);
+    width: min(420px, 44%);
+    aspect-ratio: 1 / 1;
+    color: var(--tp-pine);
+    pointer-events: none;
+    z-index: 1;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0) 92%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0) 92%);
+}
+
+@media (max-width: 991.98px) {
+    .tp-card-compass {
+        left: 0;
+        top: 0;
+        transform: translate(-22%, -22%);
+        width: 220px;
+    }
+}
+
+/* Translucent edge decorations attached to page/section borders */
+.tp-edge-decor {
+    position: relative;
+}
+
+.tp-edge-trail-left {
+    position: absolute;
+    left: -18px;
+    top: 24px;
+    width: 72px;
+    height: 160px;
+    color: var(--tp-olive);
+    opacity: 0.24;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.tp-edge-pin-right {
+    position: absolute;
+    right: -14px;
+    bottom: 18px;
+    width: 68px;
+    height: 110px;
+    color: var(--tp-terracotta);
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Navbar */
+.tp-navbar {
+    position: relative;
+    z-index: 10;
+    background-color: rgba(250, 246, 238, 0.95);
+    border-bottom: 1.5px dashed var(--tp-border);
+    backdrop-filter: blur(8px);
+}
+
+.tp-brand {
+    font-family: 'Lora', Georgia, serif;
+    color: var(--tp-pine) !important;
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+}
+
+.tp-navbar .nav-link {
+    color: var(--tp-ink);
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.42rem 0.9rem;
+    transition: all 0.18s ease;
+}
+
+    .tp-navbar .nav-link:hover,
+    .tp-navbar .nav-link:focus {
+        color: var(--tp-pine);
+        background-color: var(--tp-paper-alt);
+    }
+
+/* Stamps & Pills */
+.tp-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--tp-pine);
+    color: #FFFDF9;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.8rem;
+    border-radius: 0.45rem;
+}
+
+.tp-stamp-terracotta {
+    background-color: var(--tp-terracotta);
+}
+
+.tp-stamp-sky {
+    background-color: var(--tp-sky);
+}
+
+.tp-pill {
+    display: inline-block;
+    background-color: var(--tp-paper-alt);
+    color: var(--tp-pine);
+    border: 1px solid var(--tp-border);
+    border-radius: 999px;
+    padding: 0.25rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Cards & Notebook Sheets */
+.tp-card {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--tp-surface);
+    border: 1px solid var(--tp-border);
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(30, 41, 43, 0.05);
+}
+
+.tp-card-sand {
+    background-color: var(--tp-paper-alt);
+    border: 1px dashed rgba(36, 82, 71, 0.35);
+    border-radius: 0.85rem;
+}
+
+.tp-notebook-sheet {
+    position: relative;
+    z-index: 2;
+    background-color: var(--tp-surface);
+    border: 1px solid var(--tp-border);
+    border-left: 4px solid var(--tp-pine);
+    border-radius: 0.9rem;
+    box-shadow: 0 8px 22px rgba(30, 41, 43, 0.05);
+    overflow: hidden;
+}
+
+.tp-polaroid {
+    position: relative;
+    z-index: 2;
+    background-color: #FFFFFF;
+    border: 1px solid var(--tp-border);
+    border-radius: 0.75rem;
+    padding: 0.7rem 0.7rem 1.1rem 0.7rem;
+    box-shadow: 0 10px 22px rgba(30, 41, 43, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .tp-polaroid:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 28px rgba(30, 41, 43, 0.1);
+    }
+
+.tp-step-badge {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--tp-terracotta);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Graphical route connector between stops */
+.tp-route-connector {
+    display: flex;
+    align-items: center;
+    padding-left: 11px;
+    height: 18px;
+}
+
+    .tp-route-connector svg {
+        width: 14px;
+        height: 18px;
+        overflow: visible;
+    }
+
+/* Graphical trip path strip inside trip cards */
+.tp-path-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.7rem;
+    background-color: var(--tp-paper);
+    border: 1px solid var(--tp-border);
+    border-radius: 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--tp-pine);
+}
+
+.tp-path-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--tp-terracotta);
+    flex-shrink: 0;
+}
+
+.tp-path-line {
+    flex: 1 1 18px;
+    min-width: 18px;
+    height: 0;
+    border-top: 2px dashed rgba(36, 82, 71, 0.45);
+}
+
+/* Buttons */
+.tp-btn-primary {
+    background-color: var(--tp-pine);
+    border-color: var(--tp-pine);
+    color: #fff;
+    border-radius: 0.65rem;
+    font-weight: 600;
+    padding: 0.52rem 1.15rem;
+}
+
+    .tp-btn-primary:hover,
+    .tp-btn-primary:focus {
+        background-color: var(--tp-pine-dark);
+        border-color: var(--tp-pine-dark);
+        color: #fff;
+    }
+
+.tp-btn-outline {
+    background-color: transparent;
+    border: 1.5px solid var(--tp-pine);
+    color: var(--tp-pine);
+    border-radius: 0.65rem;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+}
+
+    .tp-btn-outline:hover {
+        background-color: var(--tp-pine);
+        color: #fff;
+    }
+
+/* Welcoming Form Styling */
+.tp-form-card {
+    background-color: var(--tp-surface);
+    border: 1px solid var(--tp-border);
+    border-top: 4px solid var(--tp-olive);
+    border-radius: 1rem;
+    padding: 1.85rem;
+    box-shadow: 0 10px 26px rgba(30, 41, 43, 0.05);
+}
+
+.tp-form-section {
+    padding-bottom: 1.05rem;
+    margin-bottom: 1.3rem;
+    border-bottom: 1px dashed var(--tp-border);
+}
+
+.tp-form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--tp-ink);
+    margin-bottom: 0.35rem;
+}
+
+.tp-form-hint {
+    font-size: 0.8rem;
+    color: var(--tp-muted);
+    margin-top: 0.3rem;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--tp-paper);
+    border: 1px solid var(--tp-border);
+    border-radius: 0.65rem;
+    color: var(--tp-ink);
+    padding: 0.58rem 0.85rem;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        background-color: #FFFFFF;
+        border-color: var(--tp-pine);
+        box-shadow: 0 0 0 0.22rem rgba(36, 82, 71, 0.15);
+    }
+
+/* Footer */
+.tp-footer {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 72px;
+    background-color: rgba(250, 246, 238, 0.95);
+    border-top: 1.5px dashed var(--tp-border);
+    color: var(--tp-muted);
+    display: flex;
+    align-items: center;
+}
+
+/* Translucent background scenery attached to page edges (mountains, umbrella, river, cone) */
+.tp-bg-scenery {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.tp-bg-mountains {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: min(560px, 55vw);
+    height: auto;
+    color: var(--tp-pine);
+    opacity: 0.11;
+}
+
+.tp-bg-river {
+    position: absolute;
+    right: 0;
+    top: 18%;
+    width: min(260px, 24vw);
+    height: auto;
+    color: var(--tp-sky);
+    opacity: 0.14;
+}
+
+.tp-bg-umbrella {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    width: 150px;
+    height: auto;
+    color: var(--tp-terracotta);
+    opacity: 0.14;
+}
+
+.tp-bg-cone {
+    position: absolute;
+    left: 0;
+    top: 24%;
+    width: 95px;
+    height: auto;
+    color: var(--tp-olive);
+    opacity: 0.14;
 }
