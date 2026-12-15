@@ -1,0 +1,38 @@
+﻿@{
+    var successMessage = TempData["Success"] as string ?? TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["Error"] as string ?? TempData["ErrorMessage"] as string ?? TempData["Danger"] as string;
+    var warningMessage = TempData["Warning"] as string ?? TempData["WarningMessage"] as string;
+    var infoMessage = TempData["Info"] as string ?? TempData["InfoMessage"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show tp-card mb-3" role="alert">
+        <strong>Success:</strong> @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show tp-card mb-3" role="alert">
+        <strong>Error:</strong> @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(warningMessage))
+{
+    <div class="alert alert-warning alert-dismissible fade show tp-card mb-3" role="alert">
+        <strong>Note:</strong> @warningMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(infoMessage))
+{
+    <div class="alert alert-info alert-dismissible fade show tp-card mb-3" role="alert">
+        @infoMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}

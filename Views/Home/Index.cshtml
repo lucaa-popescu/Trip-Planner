@@ -1,8 +1,300 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+    var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="tp-bg-scenery" aria-hidden="true">
+    <!-- Mountains attached to bottom-left background edge -->
+    <svg class="tp-bg-mountains" viewBox="0 0 560 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,210 110,58 220,210" fill="currentColor" />
+        <polygon points="135,210 275,26 415,210" fill="currentColor" opacity="0.75" />
+        <polygon points="310,210 430,78 560,210" fill="currentColor" opacity="0.55" />
+    </svg>
+
+    <!-- River attached to right background edge -->
+    <svg class="tp-bg-river" viewBox="0 0 260 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 260 0 C 165 55, 225 125, 135 190 C 55 248, 175 315, 95 420 L 260 420 Z" fill="currentColor" opacity="0.45" />
+        <path d="M 235 0 C 145 55, 200 125, 112 190 C 35 248, 150 315, 72 420" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    </svg>
+
+    <!-- Beach/camp umbrella attached to bottom-right background edge -->
+    <svg class="tp-bg-umbrella" viewBox="0 0 150 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="88" y1="42" x2="148" y2="156" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 16 74 C 24 22, 92 8, 146 42 C 112 58, 92 66, 86 84 C 66 72, 42 68, 16 74 Z" fill="currentColor" />
+    </svg>
+
+    <!-- Trail/camp cone attached to left background edge -->
+    <svg class="tp-bg-cone" viewBox="0 0 95 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,12 66,70 0,128" fill="currentColor" />
+        <rect x="0" y="96" width="95" height="10" rx="3" fill="currentColor" opacity="0.7" />
+    </svg>
 </div>
+
+<!-- Full-width centered hero card with compass anchored to the card -->
+<div class="tp-hero-wrap">
+    <section class="tp-card p-4 p-md-5">
+        <svg class="tp-card-compass" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="120" cy="120" r="106" stroke="currentColor" stroke-width="2.2" />
+            <circle cx="120" cy="120" r="92" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 6" />
+            <circle cx="120" cy="120" r="58" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" />
+            <line x1="120" y1="8" x2="120" y2="28" stroke="currentColor" stroke-width="2" />
+            <line x1="120" y1="212" x2="120" y2="232" stroke="currentColor" stroke-width="2" />
+            <line x1="8" y1="120" x2="28" y2="120" stroke="currentColor" stroke-width="2" />
+            <line x1="212" y1="120" x2="232" y2="120" stroke="currentColor" stroke-width="2" />
+            <polygon points="120,34 134,120 120,108 106,120" fill="#B85D43" />
+            <polygon points="120,206 106,120 120,132 134,120" fill="currentColor" opacity="0.65" />
+            <circle cx="120" cy="120" r="9" fill="#FFFDF9" stroke="currentColor" stroke-width="2.4" />
+        </svg>
+
+        <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+            <div class="col-lg-6 ps-lg-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="tp-stamp">Travel Notebook</span>
+                    <span class="tp-handwritten fs-4 text-muted">Welcome aboard, fellow traveler</span>
+                </div>
+
+                <h1 class="tp-serif fw-bold mb-3" style="font-size: clamp(1.85rem, 3.1vw, 2.55rem); line-height: 1.15;">
+                    Every stop connected, every participant in the loop.
+                </h1>
+
+                <p class="text-muted mb-4">
+                    Whether you join a friend’s trip or coordinate the whole group, TripPlanner keeps stops,
+                    schedules, assigned tasks, and activity notes clear—so everyone knows what happens next and when.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (!isAuthenticated)
+                    {
+                        <a class="btn tp-btn-primary" asp-area="Identity" asp-page="/Account/Register">
+                            Join the Journal
+                        </a>
+                        <a class="btn tp-btn-outline" asp-area="Identity" asp-page="/Account/Login">
+                            Log in
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="btn tp-btn-primary" asp-area="Identity" asp-page="/Account/Manage/Index">
+                            Account Settings
+                        </a>
+                        <a class="btn tp-btn-outline" asp-area="" asp-controller="Home" asp-action="Privacy">
+                            Privacy Policy
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- Connected Itinerary Preview -->
+            <div class="col-lg-6">
+                <div class="tp-notebook-sheet p-4">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--tp-border) !important;">
+                        <div>
+                            <div class="small text-uppercase fw-bold" style="color: var(--tp-terracotta); letter-spacing: 0.06em; font-size: 0.7rem;">
+                                Sample Trip View
+                            </div>
+                            <h2 class="tp-serif h6 fw-bold mb-0">Rome &amp; Castelli Loop</h2>
+                        </div>
+                        <span class="tp-pill">3 Stops</span>
+                    </div>
+
+                    <!-- Stop 1 -->
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="tp-step-badge mt-1">1</span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                <span class="fw-semibold small">08:30 • Termini Rail Transfer</span>
+                                <span class="badge rounded-pill bg-success-subtle text-success-emphasis border" style="font-size: 0.7rem;">Completed</span>
+                            </div>
+                            <div class="small text-muted">Tickets ready; station locker checked for the group.</div>
+                        </div>
+                    </div>
+
+                    <!-- Graphical route connector 1 -> 2 -->
+                    <div class="tp-route-connector" aria-hidden="true">
+                        <svg viewBox="0 0 14 18">
+                            <path d="M 2 0 Q 12 9 2 18" fill="none" stroke="#B85D43" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <!-- Stop 2 -->
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="tp-step-badge mt-1">2</span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                <span class="fw-semibold small">11:00 • Borghese Gallery Slot</span>
+                                <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border" style="font-size: 0.7rem;">In Progress</span>
+                            </div>
+                            <div class="small text-muted">Assigned to your group; entry notes posted below.</div>
+                        </div>
+                    </div>
+
+                    <!-- Graphical route connector 2 -> 3 -->
+                    <div class="tp-route-connector" aria-hidden="true">
+                        <svg viewBox="0 0 14 18">
+                            <path d="M 12 0 Q 2 9 12 18" fill="none" stroke="#B85D43" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <!-- Stop 3 -->
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="tp-step-badge mt-1">3</span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                <span class="fw-semibold small">16:30 • Trastevere Evening Stop</span>
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border" style="font-size: 0.7rem;">To Do</span>
+                            </div>
+                            <div class="small text-muted">Evening meet-up details and shared notes in one place.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Planned Trips with translucent edge trail attached to the section -->
+<section class="mb-4 tp-edge-decor">
+    <svg class="tp-edge-trail-left" viewBox="0 0 72 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 18 6 C 48 36, 12 72, 42 108 C 56 125, 34 142, 20 154" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" />
+        <circle cx="18" cy="6" r="4" fill="currentColor" />
+        <circle cx="42" cy="108" r="4" fill="currentColor" />
+    </svg>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 position-relative" style="z-index: 2;">
+        <div>
+            <span class="tp-pill mb-2">Planned Trips</span>
+            <h2 class="tp-serif h3 fw-bold mb-0">Example itineraries</h2>
+        </div>
+        <span class="tp-handwritten fs-4 text-muted">Pack light, check the next stop</span>
+    </div>
+
+    <div class="row g-4 position-relative" style="z-index: 2;">
+        <div class="col-md-4">
+            <div class="tp-polaroid h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="tp-card-sand p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="tp-stamp">City Break</span>
+                            <span class="small fw-semibold text-muted">3 Days</span>
+                        </div>
+                        <h3 class="tp-serif h5 fw-bold mb-1">Rome Weekend</h3>
+                        <p class="small text-muted mb-0">See daily stops, shared booking notes, and your assigned tasks.</p>
+                    </div>
+
+                    <div class="tp-path-strip mb-3">
+                        <span class="tp-path-dot"></span>
+                        <span>Station</span>
+                        <span class="tp-path-line"></span>
+                        <span class="tp-path-dot"></span>
+                        <span>Centro</span>
+                        <span class="tp-path-line"></span>
+                        <span class="tp-path-dot"></span>
+                        <span>Vatican</span>
+                    </div>
+                </div>
+
+                <div class="px-1 d-flex justify-content-between align-items-center small text-muted">
+                    <span>Participant view &amp; updates</span>
+                    <span class="fw-semibold text-dark">Group</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="tp-polaroid h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="tp-card-sand p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="tp-stamp tp-stamp-terracotta">Mountain Trip</span>
+                            <span class="small fw-semibold text-muted">2 Days</span>
+                        </div>
+                        <h3 class="tp-serif h5 fw-bold mb-1">Bucegi Ridge Trail</h3>
+                        <p class="small text-muted mb-0">Follow trail milestones, timing windows, and cabin check-in.</p>
+                    </div>
+
+                    <div class="tp-path-strip mb-3">
+                        <span class="tp-path-dot"></span>
+                        <span>Cableway</span>
+                        <span class="tp-path-line"></span>
+                        <span class="tp-path-dot"></span>
+                        <span>Omu Ridge</span>
+                        <span class="tp-path-line"></span>
+                        <span class="tp-path-dot"></span>
+                        <span>Hut</span>
+                    </div>
+                </div>
+
+                <div class="px-1 d-flex justify-content-between align-items-center small text-muted">
+                    <span>Clear steps &amp; notes</span>
+                    <span class="fw-semibold text-dark">2-Day Leg</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="tp-polaroid h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="tp-card-sand p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="tp-stamp tp-stamp-sky">Group Camp</span>
+                            <span class="small fw-semibold text-muted">4 Days</span>
+                        </div>
+                        <h3 class="tp-serif h5 fw-bold mb-1">Adriatic Coast Camp</h3>
+                        <p class="small text-muted mb-0">Check what is done, update your tasks, and comment on stops.</p>
+                    </div>
+
+                    <div class="tp-path-strip mb-3">
+                        <span class="tp-path-dot"></span>
+                        <span>Harbor</span>
+                        <span class="tp-path-line"></span>
+                        <span class="tp-path-dot"></span>
+                        <span>Camp</span>
+                        <span class="tp-path-line"></span>
+                        <span class="tp-path-dot"></span>
+                        <span>North Cove</span>
+                    </div>
+                </div>
+
+                <div class="px-1 d-flex justify-content-between align-items-center small text-muted">
+                    <span>Status &amp; activity chat</span>
+                    <span class="fw-semibold text-dark">4-Day Leg</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Friendly summary with translucent map marker attached to right edge -->
+<section class="tp-card p-4 p-md-5 tp-edge-decor">
+    <svg class="tp-edge-pin-right" viewBox="0 0 68 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 34 12 C 18 12, 8 24, 8 38 C 8 58, 34 86, 34 86 C 34 86, 60 58, 60 38 C 60 24, 50 12, 34 12 Z" stroke="currentColor" stroke-width="2" />
+        <circle cx="34" cy="38" r="9" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 3" />
+        <path d="M 34 92 L 34 106" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" />
+    </svg>
+
+    <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+        <div class="col-md-8">
+            <span class="tp-stamp mb-2">For Participants &amp; Hosts</span>
+            <h2 class="tp-serif h4 fw-bold mb-2">A calm shared space for every traveler</h2>
+            <p class="text-muted mb-0">
+                Most members join trips as participants to check upcoming stops, update status on
+                assigned activities, and add helpful comments—while anyone starting a new trip
+                automatically coordinates its plan.
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            @if (!isAuthenticated)
+            {
+                <a class="btn tp-btn-primary" asp-area="Identity" asp-page="/Account/Register">
+                    Create Free Account
+                </a>
+            }
+            else
+            {
+                <a class="btn tp-btn-outline" asp-area="Identity" asp-page="/Account/Manage/Index">
+                    Manage Account
+                </a>
+            }
+        </div>
+    </div>
+</section>
