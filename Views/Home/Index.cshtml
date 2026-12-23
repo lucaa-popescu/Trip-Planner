@@ -1,4 +1,7 @@
-﻿@{
+﻿@model TripPlanner.Models.ViewModels.LandingPageViewModel
+@using TripPlanner.Models.Enums
+
+@{
     ViewData["Title"] = "Home";
     var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
 }
@@ -54,12 +57,13 @@
                 </div>
 
                 <h1 class="tp-serif fw-bold mb-3" style="font-size: clamp(1.85rem, 3.1vw, 2.55rem); line-height: 1.15;">
-                    Every stop connected, every participant in the loop.
+                    @(string.IsNullOrWhiteSpace(Model.Titlu) 
+                        ? "Every stop connected, every participant in the loop." : Model.Titlu)
                 </h1>
 
                 <p class="text-muted mb-4">
-                    Whether you join a friend’s trip or coordinate the whole group, TripPlanner keeps stops,
-                    schedules, assigned tasks, and activity notes clear—so everyone knows what happens next and when.
+                    @(string.IsNullOrWhiteSpace(Model.Subtitlu)
+                        ? "Whether you join a friend’s trip or coordinate the whole group, TripPlanner keeps stops, schedules, assigned tasks, and activity notes clear—so everyone knows what happens next and when." : Model.Subtitlu)
                 </p>
 
                 <div class="d-flex flex-wrap gap-2">
@@ -152,6 +156,41 @@
     </section>
 </div>
 
+<section class="mb-4 tp-edge-decor">
+    <svg class="tp-edge-trail-left" viewBox="0 0 72 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 18 6 C 48 36, 12 72, 42 108 C 56 125, 34 142, 20 154" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" />
+        <circle cx="18" cy="6" r="4" fill="currentColor" />
+        <circle cx="42" cy="108" r="4" fill="currentColor" />
+    </svg>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 position-relative" style="z-index: 2;">
+        <div>
+            <span class="tp-pill mb-2">Why TripPlanner</span>
+            <h2 class="tp-serif h3 fw-bold mb-0">Platform advantages</h2>
+        </div>
+        <span class="tp-handwritten fs-4 text-muted">Built for shared itineraries</span>
+    </div>
+
+    <div class="row g-4 position-relative" style="z-index: 2;">
+        @foreach (var avantaj in Model.Avantaje)
+        {
+            <div class="col-md-4">
+                <article class="tp-card p-4 h-100 d-flex flex-column justify-content-between border-top border-3"
+                         style="border-top-color: var(--tp-terracotta) !important;">
+                    <div>
+                        <h3 class="tp-serif h5 fw-bold mb-2">@avantaj.Titlu</h3>
+                        <p class="text-muted small mb-0" style="line-height: 1.6;">@avantaj.Descriere</p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between small text-muted"
+                         style="border-color: var(--tp-terracotta) !important;">
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</section>
+
 <!-- Planned Trips with translucent edge trail attached to the section -->
 <section class="mb-4 tp-edge-decor">
     <svg class="tp-edge-trail-left" viewBox="0 0 72 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -169,98 +208,83 @@
     </div>
 
     <div class="row g-4 position-relative" style="z-index: 2;">
-        <div class="col-md-4">
-            <div class="tp-polaroid h-100 d-flex flex-column justify-content-between">
-                <div>
-                    <div class="tp-card-sand p-3 mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="tp-stamp">City Break</span>
-                            <span class="small fw-semibold text-muted">3 Days</span>
+        @foreach (var trip in Model.Exemple)
+        {
+            var statusLabel = trip.Status switch
+            {
+                Status.Finalizata => "Completed",
+                Status.InDesfasurare => "In Progress",
+                Status.DeFacut => "To Do"
+            };
+            var stampClass = trip.Status switch
+            {
+                Status.Finalizata => "tp-stamp-sky",
+                Status.InDesfasurare => "tp-stamp-terracotta",
+                Status.DeFacut => ""
+            };
+
+            <div class="col-md-4">
+                <div class="tp-polaroid h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="tp-card-sand p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                <span class="tp-stamp @stampClass">@statusLabel</span>
+                                <span class="small fw-semibold text-muted">@trip.Perioada</span>
+                            </div>
+                            <h3 class="tp-serif h5 fw-bold mb-1">@trip.Titlu</h3>
+                            <p class="small text-muted mb-0">@trip.Destinatie</p>
                         </div>
-                        <h3 class="tp-serif h5 fw-bold mb-1">Rome Weekend</h3>
-                        <p class="small text-muted mb-0">See daily stops, shared booking notes, and your assigned tasks.</p>
-                    </div>
 
-                    <div class="tp-path-strip mb-3">
-                        <span class="tp-path-dot"></span>
-                        <span>Station</span>
-                        <span class="tp-path-line"></span>
-                        <span class="tp-path-dot"></span>
-                        <span>Centro</span>
-                        <span class="tp-path-line"></span>
-                        <span class="tp-path-dot"></span>
-                        <span>Vatican</span>
+                        <div class="tp-path-strip mb-3">
+                            <span class="tp-path-dot"></span>
+                            <span>@trip.NumarActivitati activities</span>
+                            <span class="tp-path-line"></span>
+                            <span class="tp-path-dot"></span>
+                            <span>@trip.NumarParticipanti travelers</span>
+                        </div>
                     </div>
-                </div>
-
-                <div class="px-1 d-flex justify-content-between align-items-center small text-muted">
-                    <span>Participant view &amp; updates</span>
-                    <span class="fw-semibold text-dark">Group</span>
                 </div>
             </div>
-        </div>
+        }
+    </div>
+</section>
 
-        <div class="col-md-4">
-            <div class="tp-polaroid h-100 d-flex flex-column justify-content-between">
-                <div>
-                    <div class="tp-card-sand p-3 mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="tp-stamp tp-stamp-terracotta">Mountain Trip</span>
-                            <span class="small fw-semibold text-muted">2 Days</span>
+<section class="mb-4 tp-edge-decor">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 position-relative" style="z-index: 2;">
+        <div>
+            <span class="tp-pill mb-2">Community Notes</span>
+            <h2 class="tp-serif h3 fw-bold mb-0">Traveler testimonials</h2>
+        </div>
+        <span class="tp-handwritten fs-4 text-muted">Notes from the road</span>
+    </div>
+
+    <div class="row g-4 position-relative" style="z-index: 2;">
+        @foreach (var item in Model.Testimoniale)
+        {
+            <div class="col-md-6">
+                <figure class="tp-card-sand p-4 p-md-4 h-100 mb-0 position-relative overflow-hidden border rounded-3"
+                        style="border-color: var(--tp-border) !important;">
+                    <span class="tp-serif position-absolute top-0 end-0 pe-3 lh-1 user-select-none"
+                          aria-hidden="true"
+                          style="font-size: 5.5rem; color: var(--tp-terracotta); opacity: 0.14;">&ldquo;</span>
+
+                    
+                    <blockquote class="mb-4 position-relative" style="z-index: 1;">
+                        <p class="tp-serif fs-6 mb-0" style="line-height: 1.65;">
+                            &ldquo;@item.Mesaj&rdquo;
+                        </p>
+                    </blockquote>
+
+                    <figcaption class="pt-3 border-top d-flex align-items-center justify-content-between gap-2"
+                                style="border-color: var(--tp-border) !important;">
+                        <div>
+                            <div class="fw-semibold small text-dark">@item.Autor</div>
+                            <div class="small text-muted">@item.Rol</div>
                         </div>
-                        <h3 class="tp-serif h5 fw-bold mb-1">Bucegi Ridge Trail</h3>
-                        <p class="small text-muted mb-0">Follow trail milestones, timing windows, and cabin check-in.</p>
-                    </div>
-
-                    <div class="tp-path-strip mb-3">
-                        <span class="tp-path-dot"></span>
-                        <span>Cableway</span>
-                        <span class="tp-path-line"></span>
-                        <span class="tp-path-dot"></span>
-                        <span>Omu Ridge</span>
-                        <span class="tp-path-line"></span>
-                        <span class="tp-path-dot"></span>
-                        <span>Hut</span>
-                    </div>
-                </div>
-
-                <div class="px-1 d-flex justify-content-between align-items-center small text-muted">
-                    <span>Clear steps &amp; notes</span>
-                    <span class="fw-semibold text-dark">2-Day Leg</span>
-                </div>
+                    </figcaption>
+                </figure>
             </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="tp-polaroid h-100 d-flex flex-column justify-content-between">
-                <div>
-                    <div class="tp-card-sand p-3 mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="tp-stamp tp-stamp-sky">Group Camp</span>
-                            <span class="small fw-semibold text-muted">4 Days</span>
-                        </div>
-                        <h3 class="tp-serif h5 fw-bold mb-1">Adriatic Coast Camp</h3>
-                        <p class="small text-muted mb-0">Check what is done, update your tasks, and comment on stops.</p>
-                    </div>
-
-                    <div class="tp-path-strip mb-3">
-                        <span class="tp-path-dot"></span>
-                        <span>Harbor</span>
-                        <span class="tp-path-line"></span>
-                        <span class="tp-path-dot"></span>
-                        <span>Camp</span>
-                        <span class="tp-path-line"></span>
-                        <span class="tp-path-dot"></span>
-                        <span>North Cove</span>
-                    </div>
-                </div>
-
-                <div class="px-1 d-flex justify-content-between align-items-center small text-muted">
-                    <span>Status &amp; activity chat</span>
-                    <span class="fw-semibold text-dark">4-Day Leg</span>
-                </div>
-            </div>
-        </div>
+        }
     </div>
 </section>
 
