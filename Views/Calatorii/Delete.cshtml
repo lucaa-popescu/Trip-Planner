@@ -1,0 +1,29 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@model TripPlanner.Models.Calatorie
+
+@{
+    ViewData["Title"] = "Delete trip";
+}
+
+<section class="py-2" style="max-width: 640px;">
+    <span class="tp-stamp tp-stamp-terracotta mb-2">Confirm deletion</span>
+    <h1 class="tp-serif h2 fw-bold mt-2 mb-2">Delete "@Model.Titlu"?</h1>
+    <p class="text-muted mb-4">
+        Destination: <strong>@Model.Destinatie</strong> &middot;
+        @Model.DataInceput.ToString("dd MMM yyyy") &ndash; @Model.DataSfarsit.ToString("dd MMM yyyy")
+    </p>
+
+    <div class="tp-card-sand p-4 border rounded-3 mb-4" style="border-color: var(--tp-border) !important;">
+        <p class="small mb-0">
+            This action removes the trip and its associated participant entries.
+        </p>
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger rounded-pill px-4">Delete permanently</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+    </form>
+</section>

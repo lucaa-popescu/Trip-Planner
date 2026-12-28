@@ -1,0 +1,89 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@model TripPlanner.Models.Calatorie
+
+@{
+    ViewData["Title"] = Model.Titlu;
+    var canManage = ViewBag.CanManage as bool? ?? false;
+}
+
+<section class="py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a asp-action="Index" class="small text-decoration-none text-muted d-inline-block mb-2">
+                &larr; Back to trips
+            </a>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="tp-stamp tp-stamp-sky">@Model.Destinatie</span>
+                <span class="small text-muted">
+                    @Model.DataInceput.ToString("dd MMM yyyy") &ndash; @Model.DataSfarsit.ToString("dd MMM yyyy")
+                </span>
+            </div>
+            <h1 class="tp-serif h2 fw-bold mb-0">@Model.Titlu</h1>
+        </div>
+
+        @if (canManage)
+        {
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dark rounded-pill px-4">Edit</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger rounded-pill px-4">Delete</a>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="tp-card p-4 mb-4">
+                <h2 class="tp-serif h5 fw-bold mb-3">Overview</h2>
+                <p class="mb-0" style="line-height: 1.7;">
+                    @(string.IsNullOrWhiteSpace(Model.Descriere) ? "No description provided." : Model.Descriere)
+                </p>
+            </div>
+
+            <div class="tp-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="tp-serif h5 fw-bold mb-0">Activities</h2>
+                    <span class="small text-muted">@Model.Activitati.Count item(s)</span>
+                </div>
+
+                @if (!Model.Activitati.Any())
+                {
+                    <p class="text-muted small mb-0">No activities added yet.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var act in Model.Activitati)
+                        {
+                            <li class="list-group-item bg-transparent px-0">
+                                <strong>@act.Titlu</strong>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="tp-card-sand p-4 border rounded-3" style="border-color: var(--tp-border) !important;">
+                <h2 class="tp-serif h5 fw-bold mb-3">Participants</h2>
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                    @foreach (var p in Model.Participanti)
+                    {
+                        <li class="d-flex justify-content-between align-items-center pb-2 border-bottom"
+                            style="border-color: var(--tp-border) !important;">
+                            <span class="small fw-semibold">
+                                @(p.Utilizator?.UserName ?? p.UtilizatorId)
+                            </span>
+                            <span class="tp-stamp @(p.Rol == "Organizator" ? "tp-stamp-terracotta" : "")">
+                                @p.Rol
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>

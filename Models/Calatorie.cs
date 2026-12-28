@@ -3,7 +3,7 @@ using TripPlanner.Models.Enums;
 
 namespace TripPlanner.Models
 {
-    public class Calatorie
+    public class Calatorie : IValidatableObject
     {
         [Key]
         public int Id { get; set; }
@@ -16,15 +16,18 @@ namespace TripPlanner.Models
         [StringLength(50)]
         public string Destinatie { get; set; } = string.Empty;
 
-        [StringLength(1000)]
+        [Required(ErrorMessage = "Calatoria trebuie sa aiba o descriere.")]
+        [StringLength(500)]
         public string Descriere { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Data de inceput a calatoriei este obligatorie.")]
         [DataType(DataType.Date)]
+        [Display(Name = "Data inceput")]
         public DateTime DataInceput { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Data de finalizare a calatoriei este obligatorie.")]
         [DataType(DataType.Date)]
+        [Display(Name = "Data sfarsit")]
         public DateTime DataSfarsit { get; set; }
 
         [Required]
@@ -40,5 +43,13 @@ namespace TripPlanner.Models
 
         public ICollection<ParticipantCalatorie> Participanti { get; set; } = new List<ParticipantCalatorie>();
         public ICollection<Activitate> Activitati { get; set; } = new List<Activitate>();
+    
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (DataSfarsit < DataInceput)
+            {
+                yield return new ValidationResult("Data de sfârșit nu poate fi înaintea datei de început", new[] { nameof(DataSfarsit) });
+            }
+        }
     }
 }
