@@ -4,6 +4,7 @@
 
 @model TripPlanner.Models.Calatorie
 @using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Text.RegularExpressions
 
 @{
     ViewData["Title"] = Model.Titlu;
@@ -16,7 +17,30 @@
         .GroupBy(a => (a.DataInceput ?? a.DataActivitate)?.Date);
 }
 
-<section class="py-2">
+<div class="tp-bg-scenery" aria-hidden="true">
+    <svg class="tp-bg-mountains" viewBox="0 0 560 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,210 110,58 220,210" fill="currentColor" />
+        <polygon points="135,210 275,26 415,210" fill="currentColor" opacity="0.75" />
+        <polygon points="310,210 430,78 560,210" fill="currentColor" opacity="0.55" />
+    </svg>
+
+    <svg class="tp-bg-river" viewBox="0 0 260 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 260 0 C 165 55, 225 125, 135 190 C 55 248, 175 315, 95 420 L 260 420 Z" fill="currentColor" opacity="0.45" />
+        <path d="M 235 0 C 145 55, 200 125, 112 190 C 35 248, 150 315, 72 420" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    </svg>
+
+    <svg class="tp-bg-umbrella" viewBox="0 0 150 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="88" y1="42" x2="148" y2="156" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 16 74 C 24 22, 92 8, 146 42 C 112 58, 92 66, 86 84 C 66 72, 42 68, 16 74 Z" fill="currentColor" />
+    </svg>
+
+    <svg class="tp-bg-cone" viewBox="0 0 95 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,12 66,70 0,128" fill="currentColor" />
+        <rect x="0" y="96" width="95" height="10" rx="3" fill="currentColor" opacity="0.7" />
+    </svg>
+</div>
+
+<section class="py-2 tp-details-page">
     @if (TempData["Success"] is string successMessage)
     {
         <div class="alert alert-success alert-dismissible fade show rounded-3 small mb-3" role="alert">
@@ -56,7 +80,7 @@
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <div class="tp-card p-4 mb-4">
+            <div class="tp-card tp-overview-postcard p-4 mb-4">
                 <h2 class="tp-serif h5 fw-bold mb-3">Overview</h2>
                 <p class="mb-0" style="line-height: 1.7;">
                     @(string.IsNullOrWhiteSpace(Model.Descriere) ? "No description provided." : Model.Descriere)
@@ -90,6 +114,8 @@
                     <div class="d-flex flex-column gap-4">
                         @foreach (var grupZi in activitatiGrupate)
                         {
+                            var listaZi = grupZi.ToList();
+
                             <div>
                                 <div class="d-flex align-items-center gap-2 mb-2">
                                     <span class="small fw-semibold text-muted text-nowrap">
@@ -98,9 +124,11 @@
                                     <hr class="flex-grow-1 my-0" />
                                 </div>
 
-                                <div class="d-flex flex-column gap-2">
-                                    @foreach (var act in grupZi)
+                                <div class="tp-timeline">
+                                    @for (var i = 0; i < listaZi.Count; i++)
                                     {
+                                        var act = listaZi[i];
+                                        var isLast = i == listaZi.Count - 1;
                                         var startTime = act.DataInceput ?? act.DataActivitate;
                                         var endTime = act.DataFinalizare;
                                         var intervalText = startTime.HasValue && endTime.HasValue
@@ -109,38 +137,70 @@
                                                 ? $"{startTime.Value:HH:mm}"
                                                 : "Time TBD";
 
-                                        <div class="d-flex justify-content-between align-items-center gap-3 p-3 border rounded-3"
-                                             style="border-color: var(--tp-border) !important;">
-                                            <div class="min-w-0">
-                                                <a asp-controller="Activitati"
-                                                   asp-action="Details"
-                                                   asp-route-id="@act.Id"
-                                                   class="fw-semibold text-decoration-none text-dark d-block text-truncate">
-                                                    @act.Titlu
-                                                </a>
-                                                <div class="d-flex align-items-center gap-2 mt-1">
-                                                    <span class="small text-muted">@intervalText</span>
-                                                    <span class="tp-stamp">@act.Status</span>
-                                                </div>
+                                        var statusName = act.Status.ToString().ToLowerInvariant();
+                                        var (statusLabel, statusClass) = statusName.Contains("complet") || statusName.Contains("final") || statusName.Contains("efect") || statusName.Contains("done")
+                                            ? ("Completed", "tp-status-done")
+                                            : statusName.Contains("progress") || statusName.Contains("desfas") || statusName.Contains("curs") || statusName.Contains("lucru")
+                                                ? ("In Progress", "tp-status-progress")
+                                                : ("To Do", "tp-status-todo");
+
+                                        <div class="tp-timeline-item @(isLast ? "is-last" : "")">
+                                            <div class="tp-timeline-rail" aria-hidden="true">
+                                                <span class="tp-timeline-dot">@(i + 1)</span>
+                                                @if (!isLast)
+                                                {
+                                                    <svg class="tp-timeline-curve" viewBox="0 0 24 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M12 2 C 4 14, 4 30, 12 42"
+                                                              stroke="var(--tp-terracotta)"
+                                                              stroke-width="2"
+                                                              stroke-linecap="round"
+                                                              stroke-dasharray="4 4"
+                                                              opacity="0.72" />
+                                                    </svg>
+                                                }
                                             </div>
 
-                                            @if (canManage)
-                                            {
-                                                <div class="d-flex gap-2 flex-shrink-0">
-                                                    <a asp-controller="Activitati"
-                                                       asp-action="Edit"
-                                                       asp-route-id="@act.Id"
-                                                       class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                                                        Edit
-                                                    </a>
-                                                    <a asp-controller="Activitati"
-                                                       asp-action="Delete"
-                                                       asp-route-id="@act.Id"
-                                                       class="btn btn-sm btn-outline-danger rounded-pill px-3">
-                                                        Delete
-                                                    </a>
+                                            <div class="tp-timeline-card @statusClass">
+                                                <div class="min-w-0 flex-grow-1">
+                                                    <div class="d-flex flex-wrap align-items-baseline gap-2">
+                                                        <span class="small fw-semibold text-muted">@intervalText</span>
+                                                        <span class="text-muted small">&bull;</span>
+                                                        <a asp-controller="Activitati"
+                                                           asp-action="Details"
+                                                           asp-route-id="@act.Id"
+                                                           class="fw-semibold text-decoration-none text-dark text-truncate">
+                                                            @act.Titlu
+                                                        </a>
+                                                    </div>
+
+                                                    @if (!string.IsNullOrWhiteSpace(act.Descriere))
+                                                    {
+                                                        <p class="small text-muted mb-0 mt-1 text-truncate">
+                                                            @act.Descriere
+                                                        </p>
+                                                    }
                                                 </div>
-                                            }
+
+                                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                                    <span class="tp-status-pill @statusClass">@statusLabel</span>
+
+                                                    @if (canManage)
+                                                    {
+                                                        <a asp-controller="Activitati"
+                                                           asp-action="Edit"
+                                                           asp-route-id="@act.Id"
+                                                           class="tp-action-link">
+                                                            Edit
+                                                        </a>
+                                                        <a asp-controller="Activitati"
+                                                           asp-action="Delete"
+                                                           asp-route-id="@act.Id"
+                                                           class="tp-action-link tp-action-danger">
+                                                            Delete
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </div>
                                         </div>
                                     }
                                 </div>
