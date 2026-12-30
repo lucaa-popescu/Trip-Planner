@@ -1,0 +1,55 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@model TripPlanner.Models.Calatorie
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
+
+<div class="mb-3">
+    <label asp-for="Titlu" class="form-label fw-semibold">Title*</label>
+    <input asp-for="Titlu" class="form-control" />
+    <span asp-validation-for="Titlu" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Destinatie" class="form-label fw-semibold">Destination*</label>
+    <input asp-for="Destinatie" class="form-control" />
+    <span asp-validation-for="Destinatie" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="DataInceput" class="form-label fw-semibold">From</label>
+        <input asp-for="DataInceput" type="date" class="form-control" />
+        <span asp-validation-for="DataInceput" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DataSfarsit" class="form-label fw-semibold">Until</label>
+        <input asp-for="DataSfarsit" type="date" class="form-control" />
+        <span asp-validation-for="DataSfarsit" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Descriere" class="form-label fw-semibold">Description*</label>
+    <textarea asp-for="Descriere" rows="4" class="form-control"></textarea>
+    <span asp-validation-for="Descriere" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-8">
+        <label asp-for="UrlMedia" class="form-label fw-semibold">Photo/video</label>
+        <input asp-for="UrlMedia" class="form-control" placeholder="https://..." />
+        <span asp-validation-for="UrlMedia" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Media" class="form-label fw-semibold">Media type</label>
+        <select asp-for="Media"
+                asp-items="Html.GetEnumSelectList<TripPlanner.Models.Enums.Media>()"
+                class="form-select">
+            <option value="">-- None --</option>
+        </select>
+        <span asp-validation-for="Media" class="text-danger small"></span>
+    </div>
+</div>

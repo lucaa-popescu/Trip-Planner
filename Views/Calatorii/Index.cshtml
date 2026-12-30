@@ -1,0 +1,94 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@model IEnumerable<TripPlanner.Models.Calatorie>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Trips";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAdmin = User.IsInRole("Administrator");
+}
+
+<section class="py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="tp-serif h2 fw-bold mb-1">Trips</h1>
+            <p class="text-muted mb-0">
+                @(isAdmin
+                    ? "All trips in the workspace (Admin view)."
+                    : "Trips you organize or participate in.")
+            </p>
+        </div>
+        <a asp-action="Create" class="btn btn-dark rounded-pill px-4">
+            + New trip
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="tp-card-sand p-5 text-center border rounded-3" style="border-color: var(--tp-border) !important;">
+            <span class="tp-stamp mb-2">Empty page</span>
+            <h2 class="tp-serif h4 fw-bold mt-2">No trips yet</h2>
+            <p class="text-muted mb-4">Start your first itinerary and you will automatically be assigned as organizer.</p>
+            <a asp-action="Create" class="btn btn-dark rounded-pill px-4">Create first trip</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var trip in Model)
+            {
+                var isOrganizer = isAdmin
+                    || trip.AutorId == currentUserId
+                    || trip.Participanti.Any(p => p.UtilizatorId == currentUserId && string.Equals(p.Rol, "Organizator", StringComparison.OrdinalIgnoreCase));
+
+                <div class="col-md-6 col-lg-4">
+                    <article class="tp-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                <span class="tp-stamp @(isOrganizer ? "tp-stamp-terracotta" : "tp-stamp-sky")">
+                                    @(isOrganizer ? "Organizer" : "Participant")
+                                </span>
+                                <span class="small text-muted">
+                                    @trip.DataInceput?.ToString("dd MMM") – @trip.DataSfarsit?.ToString("dd MMM yyyy")
+                                </span>
+                            </div>
+
+                            <h2 class="tp-serif h5 fw-bold mb-1">@trip.Titlu</h2>
+                            <div class="small text-muted mb-3">@trip.Destinatie</div>
+
+                            @if (!string.IsNullOrWhiteSpace(trip.Descriere))
+                            {
+                                <p class="small text-muted mb-3" style="line-height: 1.55;">
+                                    @(trip.Descriere.Length > 140 ? trip.Descriere[..140] + "..." : trip.Descriere)
+                                </p>
+                            }
+                        </div>
+
+                        <div>
+                            <div class="small text-muted mb-3 pt-2 border-top" style="border-color: var(--tp-border) !important;">
+                                @trip.Participanti.Count participant(s)
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Details" asp-route-id="@trip.Id" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                                    Open
+                                </a>
+                                @if (isOrganizer)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@trip.Id" class="btn btn-sm btn-light border rounded-pill px-3">
+                                        Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@trip.Id" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                        Delete
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>

@@ -38,6 +38,9 @@
                         {
                             @* Administrator navigation *@
                             <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Calatorii" asp-action="Index">Trips</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                             </li>
                             <li class="nav-item d-flex align-items-center ms-sm-1">
@@ -48,6 +51,9 @@
                         {
                             @* Member navigation *@
                             <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Calatorii" asp-action="Index">Trips</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                             </li>
                             <li class="nav-item d-flex align-items-center ms-sm-1">
@@ -57,6 +63,9 @@
                         else
                         {
                             @* Fallback for authenticated users without an explicit role assigned *@
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Calatorii" asp-action="Index">Trips</a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                             </li>

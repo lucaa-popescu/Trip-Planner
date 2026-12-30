@@ -98,8 +98,8 @@ public class RegisterModel : PageModel
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string? ConfirmPassword { get; set; }
 
-        [Required(ErrorMessage = "Numele este obligatoriu.")]
-        [Display(Name = "Nume complet")]
+        [Required(ErrorMessage = "Name is required.")]
+        [Display(Name = "Full name")]
         public string Nume { get; set; } = string.Empty;
     }
 
