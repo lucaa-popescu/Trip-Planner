@@ -74,14 +74,7 @@ namespace TripPlanner.Controllers
 
         public IActionResult Create()
         {
-            var today = DateTime.Today;
-            var model = new Calatorie
-            {
-                DataInceput = today,
-                DataSfarsit = today.AddDays(3)
-            };
-
-            return View(model);
+            return View();
         }
 
         [ValidateAntiForgeryToken]
@@ -95,6 +88,7 @@ namespace TripPlanner.Controllers
 
             calatorie.AutorId = userId;
             ModelState.Remove(nameof(Calatorie.AutorId));
+            TryValidateModel(calatorie);
 
             if (!ModelState.IsValid)
                 return View(calatorie);
@@ -170,7 +164,9 @@ namespace TripPlanner.Controllers
             if (!CanManageTrip(existing, userId, User.IsInRole("Administrator")))
                 return Forbid();
 
+            formModel.AutorId = existing.AutorId;
             ModelState.Remove(nameof(Calatorie.AutorId));
+            TryValidateModel(formModel);
 
             if (!ModelState.IsValid)
                 return View(formModel);

@@ -8,7 +8,7 @@
 @{
     ViewData["Title"] = "Trips";
     var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-    var isAdmin = User.IsInRole("Admin");
+    var isAdmin = User.IsInRole("Administrator");
 }
 
 <section class="py-2">
@@ -42,7 +42,7 @@
             {
                 var isOrganizer = isAdmin
                     || trip.AutorId == currentUserId
-                    || trip.Participanti.Any(p => p.UtilizatorId == currentUserId && p.Rol == "Organizator");
+                    || trip.Participanti.Any(p => p.UtilizatorId == currentUserId && string.Equals(p.Rol, "Organizator", StringComparison.OrdinalIgnoreCase));
 
                 <div class="col-md-6 col-lg-4">
                     <article class="tp-card p-4 h-100 d-flex flex-column justify-content-between">
@@ -52,7 +52,7 @@
                                     @(isOrganizer ? "Organizer" : "Participant")
                                 </span>
                                 <span class="small text-muted">
-                                    @trip.DataInceput.ToString("dd MMM") – @trip.DataSfarsit.ToString("dd MMM yyyy")
+                                    @trip.DataInceput?.ToString("dd MMM") – @trip.DataSfarsit?.ToString("dd MMM yyyy")
                                 </span>
                             </div>
 

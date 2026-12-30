@@ -23,12 +23,12 @@ namespace TripPlanner.Models
         [Required(ErrorMessage = "Trip must have a start date.")]
         [DataType(DataType.Date)]
         [Display(Name = "Start date")]
-        public DateTime DataInceput { get; set; }
+        public DateTime? DataInceput { get; set; }
 
         [Required(ErrorMessage = "Trip must have an end date.")]
         [DataType(DataType.Date)]
         [Display(Name = "End date")]
-        public DateTime DataSfarsit { get; set; }
+        public DateTime? DataSfarsit { get; set; }
 
         [Required]
         public string AutorId { get; set; } = string.Empty;
@@ -46,7 +46,7 @@ namespace TripPlanner.Models
     
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (DataSfarsit.Date < DataInceput.Date)
+            if (DataInceput.HasValue && DataSfarsit.HasValue && DataSfarsit.Value.Date < DataInceput.Value.Date)
             {
                 yield return new ValidationResult("The trip did not start yet.", new[] { nameof(DataSfarsit) });
             }

@@ -13,7 +13,7 @@
     <h1 class="tp-serif h2 fw-bold mt-2 mb-2">Delete "@Model.Titlu"?</h1>
     <p class="text-muted mb-4">
         Destination: <strong>@Model.Destinatie</strong> &middot;
-        @Model.DataInceput.ToString("dd MMM yyyy") &ndash; @Model.DataSfarsit.ToString("dd MMM yyyy")
+        @Model.DataInceput?.ToString("dd MMM yyyy") &ndash; @Model.DataSfarsit?.ToString("dd MMM yyyy")
     </p>
 
     <div class="tp-card-sand p-4 border rounded-3 mb-4" style="border-color: var(--tp-border) !important;">

@@ -18,7 +18,7 @@
             <div class="d-flex align-items-center gap-2 mb-2">
                 <span class="tp-stamp tp-stamp-sky">@Model.Destinatie</span>
                 <span class="small text-muted">
-                    @Model.DataInceput.ToString("dd MMM yyyy") &ndash; @Model.DataSfarsit.ToString("dd MMM yyyy")
+                    @Model.DataInceput?.ToString("dd MMM yyyy") &ndash; @Model.DataSfarsit?.ToString("dd MMM yyyy")
                 </span>
             </div>
             <h1 class="tp-serif h2 fw-bold mb-0">@Model.Titlu</h1>
