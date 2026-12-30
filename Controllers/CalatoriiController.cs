@@ -25,7 +25,7 @@ namespace TripPlanner.Controllers
             if (string.IsNullOrEmpty(userId))
                 return Challenge();
 
-            var isAdmin = User.IsInRole("Admin");
+            var isAdmin = User.IsInRole("Administrator");
 
             IQueryable<Calatorie> query = db.Calatorii
                 .AsNoTracking()
@@ -62,7 +62,7 @@ namespace TripPlanner.Controllers
             if (calatorie == null)
                 return NotFound();
 
-            var isAdmin = User.IsInRole("Admin");
+            var isAdmin = User.IsInRole("Administrator");
             var isMember = calatorie.AutorId == userId || calatorie.Participanti.Any(p => p.UtilizatorId == userId);
 
             if (!isAdmin && !isMember)
@@ -84,9 +84,10 @@ namespace TripPlanner.Controllers
             return View(model);
         }
 
+        [ValidateAntiForgeryToken]
         [HttpPost]
         public async Task<IActionResult> Create(
-            [Bind("Titlu, Destinatie, Descriere, DataInceput, DataSfarsit, UrlMedia, Media")] Calatorie calatorie)
+            [Bind("Titlu,Destinatie,Descriere,DataInceput,DataSfarsit,UrlMedia,Media")] Calatorie calatorie)
         {
             var userId = userdb.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
@@ -94,8 +95,6 @@ namespace TripPlanner.Controllers
 
             calatorie.AutorId = userId;
             ModelState.Remove(nameof(Calatorie.AutorId));
-
-            ValidateDates(calatorie);
 
             if (!ModelState.IsValid)
                 return View(calatorie);
@@ -143,15 +142,16 @@ namespace TripPlanner.Controllers
             if (calatorie == null)
                 return NotFound();
 
-            if (!CanManageTrip(calatorie, userId, User.IsInRole("Admin")))
+            if (!CanManageTrip(calatorie, userId, User.IsInRole("Administrator")))
                 return Forbid();
 
             return View(calatorie);
         }
 
+        [ValidateAntiForgeryToken]
         [HttpPost]
         public async Task <IActionResult> Edit(
-            int id, [Bind("Id, Titlu, Destinatie, Descriere, DataInceput, DataSfarsit, UrlMedia, Media")] Calatorie formModel)
+            int id, [Bind("Id,Titlu,Destinatie,Descriere,DataInceput,DataSfarsit,UrlMedia,Media")] Calatorie formModel)
         {
             if (id != formModel.Id)
                 return NotFound();
@@ -167,13 +167,10 @@ namespace TripPlanner.Controllers
             if (existing == null)
                 return NotFound();
 
-            if (!CanManageTrip(existing, userId, User.IsInRole("Admin")))
+            if (!CanManageTrip(existing, userId, User.IsInRole("Administrator")))
                 return Forbid();
 
-            formModel.AutorId = existing.AutorId;
             ModelState.Remove(nameof(Calatorie.AutorId));
-
-            ValidateDates(formModel);
 
             if (!ModelState.IsValid)
                 return View(formModel);
@@ -208,12 +205,13 @@ namespace TripPlanner.Controllers
             if (calatorie == null)
                 return NotFound();
 
-            if (!CanManageTrip(calatorie, userId, User.IsInRole("Admin")))
+            if (!CanManageTrip(calatorie, userId, User.IsInRole("Administrator")))
                 return Forbid();
 
             return View(calatorie);
         }
 
+        [ValidateAntiForgeryToken]
         [HttpPost, ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
@@ -228,7 +226,7 @@ namespace TripPlanner.Controllers
             if (calatorie == null)
                 return NotFound();
 
-            if (!CanManageTrip(calatorie, userId, User.IsInRole("Admin")))
+            if (!CanManageTrip(calatorie, userId, User.IsInRole("Administrator")))
                 return Forbid();
 
             db.Calatorii.Remove(calatorie);
@@ -243,16 +241,6 @@ namespace TripPlanner.Controllers
                 return true;
 
             return calatorie.Participanti.Any(p => p.UtilizatorId == userId && string.Equals(p.Rol, "Organizator", StringComparison.OrdinalIgnoreCase));
-        }
-
-        private void ValidateDates(Calatorie calatorie)
-        {
-            if (calatorie.DataSfarsit.Date < calatorie.DataInceput.Date)
-            {
-                ModelState.AddModelError(
-                    nameof(Calatorie.DataSfarsit),
-                    "The trip did not start yet.");
-            }
         }
     }
 }
