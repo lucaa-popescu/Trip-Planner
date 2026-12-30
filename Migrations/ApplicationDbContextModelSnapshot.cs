@@ -247,7 +247,17 @@ namespace TripPlanner.Migrations
                     b.Property<DateTime?>("DataActivitate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("DataFinalizare")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataInceput")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataUltimeiModificari")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Descriere")
+                        .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
@@ -291,8 +301,8 @@ namespace TripPlanner.Migrations
 
                     b.Property<string>("Descriere")
                         .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Destinatie")
                         .IsRequired()

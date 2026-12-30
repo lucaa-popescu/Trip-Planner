@@ -9,6 +9,11 @@
     ViewData["Title"] = Model.Titlu;
     var canManage = ViewBag.CanManage as bool? ?? false;
     var availableUsers = ViewBag.AvailableUsers as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+
+    var activitatiGrupate = Model.Activitati
+        .OrderBy(a => a.DataInceput ?? a.DataActivitate ?? DateTime.MaxValue)
+        .ThenBy(a => a.Titlu)
+        .GroupBy(a => (a.DataInceput ?? a.DataActivitate)?.Date);
 }
 
 <section class="py-2">
@@ -60,8 +65,20 @@
 
             <div class="tp-card p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="tp-serif h5 fw-bold mb-0">Activities</h2>
-                    <span class="small text-muted">@Model.Activitati.Count item(s)</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <h2 class="tp-serif h5 fw-bold mb-0">Activities</h2>
+                        <span class="small text-muted">@Model.Activitati.Count item(s)</span>
+                    </div>
+
+                    @if (canManage)
+                    {
+                        <a asp-controller="Activitati"
+                           asp-action="Create"
+                           asp-route-calatorieId="@Model.Id"
+                           class="btn btn-sm btn-dark rounded-pill px-3">
+                            + Add activity
+                        </a>
+                    }
                 </div>
 
                 @if (!Model.Activitati.Any())
@@ -70,14 +87,66 @@
                 }
                 else
                 {
-                    <ul class="list-group list-group-flush">
-                        @foreach (var act in Model.Activitati)
+                    <div class="d-flex flex-column gap-4">
+                        @foreach (var grupZi in activitatiGrupate)
                         {
-                            <li class="list-group-item bg-transparent px-0">
-                                <strong>@act.Titlu</strong>
-                            </li>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="small fw-semibold text-muted text-nowrap">
+                                        @(grupZi.Key.HasValue ? grupZi.Key.Value.ToString("dddd, dd MMM yyyy") : "Unscheduled")
+                                    </span>
+                                    <hr class="flex-grow-1 my-0" />
+                                </div>
+
+                                <div class="d-flex flex-column gap-2">
+                                    @foreach (var act in grupZi)
+                                    {
+                                        var startTime = act.DataInceput ?? act.DataActivitate;
+                                        var endTime = act.DataFinalizare;
+                                        var intervalText = startTime.HasValue && endTime.HasValue
+                                            ? $"{startTime.Value:HH:mm} - {endTime.Value:HH:mm}"
+                                            : startTime.HasValue
+                                                ? $"{startTime.Value:HH:mm}"
+                                                : "Time TBD";
+
+                                        <div class="d-flex justify-content-between align-items-center gap-3 p-3 border rounded-3"
+                                             style="border-color: var(--tp-border) !important;">
+                                            <div class="min-w-0">
+                                                <a asp-controller="Activitati"
+                                                   asp-action="Details"
+                                                   asp-route-id="@act.Id"
+                                                   class="fw-semibold text-decoration-none text-dark d-block text-truncate">
+                                                    @act.Titlu
+                                                </a>
+                                                <div class="d-flex align-items-center gap-2 mt-1">
+                                                    <span class="small text-muted">@intervalText</span>
+                                                    <span class="tp-stamp">@act.Status</span>
+                                                </div>
+                                            </div>
+
+                                            @if (canManage)
+                                            {
+                                                <div class="d-flex gap-2 flex-shrink-0">
+                                                    <a asp-controller="Activitati"
+                                                       asp-action="Edit"
+                                                       asp-route-id="@act.Id"
+                                                       class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                        Edit
+                                                    </a>
+                                                    <a asp-controller="Activitati"
+                                                       asp-action="Delete"
+                                                       asp-route-id="@act.Id"
+                                                       class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                        Delete
+                                                    </a>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
                         }
-                    </ul>
+                    </div>
                 }
             </div>
         </div>

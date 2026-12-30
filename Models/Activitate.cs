@@ -3,7 +3,7 @@ using TripPlanner.Models.Enums;
 
 namespace TripPlanner.Models
 {
-    public class Activitate
+    public class Activitate : IValidatableObject
     {
         public int Id { get; set; }
 
@@ -12,14 +12,30 @@ namespace TripPlanner.Models
         [Display(Name = "Titlu activitate")]
         public string Titlu { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Descrierea activitatii este obligatorie.")]
         [StringLength(1000, ErrorMessage = "Descrierea activitatii nu poate depasi 1000 de caractere.")]
         [Display(Name = "Descriere")]
-        public string? Descriere { get; set; }
+        public string Descriere { get; set; } = string.Empty;
 
         [DataType(DataType.DateTime)]
         [Display(Name = "Data activitate")]
         public DateTime? DataActivitate { get; set; }
 
+        [Required(ErrorMessage = "Data de inceput este obligatorie.")]
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Data inceput")]
+        public DateTime? DataInceput { get; set; }
+
+        [Required(ErrorMessage = "Data de finalizare este obligatorie.")]
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Data finalizare")]
+        public DateTime? DataFinalizare { get; set; }
+
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Ultima modificare")]
+        public DateTime? DataUltimeiModificari { get; set; }
+
+        [Required(ErrorMessage = "Statusul activitatii este obligatoriu.")]
         [Display(Name = "Status activitate")]
         public Status Status { get; set; } = Status.DeFacut;
 
@@ -33,5 +49,15 @@ namespace TripPlanner.Models
         public Utilizator? UtilizatorAtribuit { get; set; }
 
         public ICollection<Comentariu> Comentarii { get; set; } = new List<Comentariu>();
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (DataInceput.HasValue && DataFinalizare.HasValue && DataFinalizare.Value <= DataInceput.Value)
+            {
+                yield return new ValidationResult(
+                    "Data de finalizare trebuie sa fie dupa data de inceput.",
+                    new[] { nameof(DataFinalizare) });
+            }
+        }
     }
 }
