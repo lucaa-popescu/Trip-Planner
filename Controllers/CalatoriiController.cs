@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace TripPlanner.Controllers
 {
@@ -68,7 +69,29 @@ namespace TripPlanner.Controllers
             if (!isAdmin && !isMember)
                 return Forbid();
 
-            ViewBag.CanManage = CanManageTrip(calatorie, userId, isAdmin);
+            var canManage = CanManageTrip(calatorie, userId, isAdmin);
+            ViewBag.CanManage = canManage;
+
+            if (canManage)
+            {
+                var existingUserIds = calatorie.Participanti
+                    .Select(p => p.UtilizatorId)
+                    .ToHashSet();
+
+                var availableUsers = await userdb.Users
+                    .AsNoTracking()
+                    .Where(u => !existingUserIds.Contains(u.Id))
+                    .OrderBy(u => u.UserName)
+                    .Select(u => new SelectListItem
+                    {
+                        Value = u.Id,
+                        Text = u.UserName ?? u.Email ?? u.Id
+                    })
+                    .ToListAsync();
+
+                ViewBag.AvailableUsers = availableUsers;
+            }
+
             return View(calatorie);
         }
 
@@ -229,6 +252,118 @@ namespace TripPlanner.Controllers
             await db.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> AddParticipant(int calatorieId, string utilizatorId)
+        {
+            var userId = userdb.GetUserId(User);
+            if (string.IsNullOrEmpty (userId))
+                return Challenge();
+
+            var calatorie = await db.Calatorii
+                .Include(c => c.Participanti)
+                .FirstOrDefaultAsync(c => c.Id == calatorieId);
+
+            if (calatorie == null)
+                return NotFound();
+
+            if (!CanManageTrip(calatorie, userId, User.IsInRole("Administrator")))
+                return Forbid();
+
+            if (string.IsNullOrWhiteSpace (utilizatorId))
+            {
+                TempData["Error"] = "Select a user to add.";
+                return RedirectToAction(nameof(Details), new { id = calatorieId });
+            }
+
+            var userExists = await userdb.Users.AnyAsync(u => u.Id == utilizatorId);
+            if (!userExists)
+            {
+                TempData["Error"] = "The selected user does not exist.";
+                return RedirectToAction(nameof(Details), new { id = calatorieId });
+            }
+
+            var alreadyParticipant = calatorie.Participanti.Any(p => p.UtilizatorId == utilizatorId);
+            if (alreadyParticipant)
+            {
+                TempData["Error"] = "The user is already a participant in this trip.";
+                return RedirectToAction(nameof(Details), new { id = calatorieId });
+            }
+
+            db.ParticipantiCalatorii.Add(new ParticipantCalatorie
+            {
+                CalatorieId = calatorieId,
+                UtilizatorId = utilizatorId,
+                Rol = "Participant"
+            });
+
+            await db.SaveChangesAsync();
+            TempData["Success"] = "Participant added";
+            return RedirectToAction(nameof(Details), new { id = calatorieId });
+        }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> RemoveParticipant(int calatorieId, string utilizatorId)
+        {
+            var userId = userdb.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+                return Challenge();
+
+            var calatorie = await db.Calatorii
+                .Include(c => c.Participanti)
+                .Include(c => c.Activitati)
+                .FirstOrDefaultAsync(c => c.Id == calatorieId);
+
+            if (calatorie == null)
+                return NotFound();
+
+            if (!CanManageTrip(calatorie, userId, User.IsInRole("Administrator")))
+                return Forbid();
+
+            var participant = calatorie.Participanti
+                .FirstOrDefault(p => p.UtilizatorId == utilizatorId);
+
+            if (participant == null)
+            {
+                TempData["Error"] = "Participant not found in this trip";
+                return RedirectToAction(nameof(Details), new { id = calatorieId });
+            }
+
+            var isOrganizer = participant.UtilizatorId == calatorie.AutorId || string.Equals(participant.Rol, "Organizator", StringComparison.OrdinalIgnoreCase);
+
+            if (isOrganizer)
+            {
+                TempData["Error"] = "The organizer of the trip cannot be removed";
+                return RedirectToAction(nameof(Details), new {id = calatorieId});
+            }
+
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            try
+            {
+                var assignedActivities = calatorie.Activitati
+                    .Where(a => a.UtilizatorAtribuitId == utilizatorId)
+                    .ToList();
+
+                foreach (var act in assignedActivities)
+                {
+                    act.UtilizatorAtribuitId = null;
+                }
+
+                db.ParticipantiCalatorii.Remove(participant);
+                await db.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+
+            TempData["Success"] = "Participant removed, any of his assigned activities became unassigned";
+            return RedirectToAction(nameof(Details), new { id = calatorieId });
         }
 
         private static bool CanManageTrip(Calatorie calatorie, string userId, bool isAdmin)

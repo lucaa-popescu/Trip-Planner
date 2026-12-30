@@ -3,13 +3,29 @@
 *@
 
 @model TripPlanner.Models.Calatorie
+@using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
     ViewData["Title"] = Model.Titlu;
     var canManage = ViewBag.CanManage as bool? ?? false;
+    var availableUsers = ViewBag.AvailableUsers as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
 }
 
 <section class="py-2">
+    @if (TempData["Success"] is string successMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 small mb-3" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 small mb-3" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
             <a asp-action="Index" class="small text-decoration-none text-muted d-inline-block mb-2">
@@ -68,21 +84,66 @@
 
         <div class="col-lg-4">
             <div class="tp-card-sand p-4 border rounded-3" style="border-color: var(--tp-border) !important;">
-                <h2 class="tp-serif h5 fw-bold mb-3">Participants</h2>
-                <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="tp-serif h5 fw-bold mb-0">Participants</h2>
+                    <span class="small text-muted">@Model.Participanti.Count</span>
+                </div>
+
+                <ul class="list-unstyled mb-3 d-flex flex-column gap-2">
                     @foreach (var p in Model.Participanti)
                     {
-                        <li class="d-flex justify-content-between align-items-center pb-2 border-bottom"
+                        var isOrganizerRow = p.UtilizatorId == Model.AutorId
+                            || string.Equals(p.Rol, "Organizator", StringComparison.OrdinalIgnoreCase);
+
+                        <li class="d-flex justify-content-between align-items-center gap-2 pb-2 border-bottom"
                             style="border-color: var(--tp-border) !important;">
-                            <span class="small fw-semibold">
-                                @(p.Utilizator?.UserName ?? p.UtilizatorId)
-                            </span>
-                            <span class="tp-stamp @(p.Rol == "Organizator" ? "tp-stamp-terracotta" : "")">
-                                @p.Rol
-                            </span>
+                            <div class="d-flex flex-column min-w-0">
+                                <span class="small fw-semibold text-truncate">
+                                    @(p.Utilizator?.UserName ?? p.UtilizatorId)
+                                </span>
+                                <span class="tp-stamp @(isOrganizerRow ? "tp-stamp-terracotta" : "") align-self-start mt-1">
+                                    @p.Rol
+                                </span>
+                            </div>
+
+                            @if (canManage && !isOrganizerRow)
+                            {
+                                <form asp-action="RemoveParticipant" method="post" class="m-0">
+                                    <input type="hidden" name="calatorieId" value="@Model.Id" />
+                                    <input type="hidden" name="utilizatorId" value="@p.UtilizatorId" />
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                            onclick="return confirm('Remove this participant? Any assigned activities will become unassigned.');">
+                                        Remove
+                                    </button>
+                                </form>
+                            }
                         </li>
                     }
                 </ul>
+
+                @if (canManage)
+                {
+                    <div class="pt-2 border-top" style="border-color: var(--tp-border) !important;">
+                        <h3 class="h6 fw-bold mb-2">Add participant</h3>
+                        @if (!availableUsers.Any())
+                        {
+                            <p class="small text-muted mb-0">All registered users are already in this trip.</p>
+                        }
+                        else
+                        {
+                            <form asp-action="AddParticipant" method="post" class="d-flex flex-column gap-2">
+                                <input type="hidden" name="calatorieId" value="@Model.Id" />
+                                <select name="utilizatorId" asp-items="availableUsers" class="form-select form-select-sm" required>
+                                    <option value="">-- Select user --</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3 align-self-start">
+                                    + Add
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
             </div>
         </div>
     </div>
