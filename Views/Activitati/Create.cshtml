@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "New activity";
+    var embedUrlsInput = ViewBag.MediaEmbedUrlsInput as string ?? Model.MediaEmbedUrl;
 }
 
 <section class="py-2" style="max-width: 760px;">
@@ -14,7 +15,7 @@
     <h1 class="tp-serif h2 fw-bold mb-1">Add activity</h1>
     <p class="text-muted small mb-4">All required fields are validated before saving.</p>
 
-    <form asp-action="Create" method="post" class="tp-card p-4">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="tp-card p-4">
         <input asp-for="CalatorieId" type="hidden" />
         <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
 
@@ -56,6 +57,28 @@
                 </select>
                 <span asp-validation-for="UtilizatorAtribuitId" class="text-danger small"></span>
             </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="mediaFiles" class="form-label fw-semibold">Media gallery upload (images or videos)</label>
+            <input id="mediaFiles"
+                   name="mediaFiles"
+                   type="file"
+                   multiple
+                   class="form-control"
+                   accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/*,video/*" />
+            <div class="form-text">Images up to 10 MB, videos up to 50 MB. You can select multiple files.</div>
+            @Html.ValidationMessage("mediaFiles", "", new { @class = "text-danger small" })
+        </div>
+
+        <div class="mb-3">
+            <label for="mediaEmbedUrls" class="form-label fw-semibold">Embed URLs (YouTube / Vimeo, one per line)</label>
+            <textarea id="mediaEmbedUrls"
+                      name="mediaEmbedUrls"
+                      rows="3"
+                      class="form-control"
+                      placeholder="https://www.youtube.com/watch?v=...&#10;https://vimeo.com/...">@embedUrlsInput</textarea>
+            @Html.ValidationMessage("mediaEmbedUrls", "", new { @class = "text-danger small" })
         </div>
 
         <div class="d-flex gap-2 mt-4">

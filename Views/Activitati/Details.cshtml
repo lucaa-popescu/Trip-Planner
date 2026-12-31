@@ -5,19 +5,75 @@
     var canManage = ViewBag.CanManage as bool? ?? false;
     var startTime = Model.DataInceput ?? Model.DataActivitate;
     var endTime = Model.DataFinalizare;
+
+    var isLegacyImage = ViewBag.IsImageMedia as bool? ?? false;
+    var isLegacyVideo = ViewBag.IsVideoMedia as bool? ?? false;
+
+    var typeMap = ViewBag.MediaTypeMap as IDictionary<int, (bool IsImage, bool IsVideo)>
+                  ?? new Dictionary<int, (bool IsImage, bool IsVideo)>();
+
+    var mediaItems = Model.MediaItems.OrderBy(m => m.DataAdaugarii).ToList();
+    var slides = new List<(string Kind, string Url)>();
+
+    if (!string.IsNullOrWhiteSpace(Model.MediaPath) && !mediaItems.Any(m => m.MediaPath == Model.MediaPath))
+    {
+        slides.Add((isLegacyImage ? "image" : isLegacyVideo ? "video" : "file", Model.MediaPath));
+    }
+
+    if (!string.IsNullOrWhiteSpace(Model.MediaEmbedUrl) && !mediaItems.Any(m => m.MediaEmbedUrl == Model.MediaEmbedUrl))
+    {
+        slides.Add(("embed", Model.MediaEmbedUrl));
+    }
+
+    foreach (var item in mediaItems)
+    {
+        if (!string.IsNullOrWhiteSpace(item.MediaPath))
+        {
+            typeMap.TryGetValue(item.Id, out var type);
+            slides.Add((type.IsImage ? "image" : type.IsVideo ? "video" : "file", item.MediaPath));
+        }
+
+        if (!string.IsNullOrWhiteSpace(item.MediaEmbedUrl))
+        {
+            slides.Add(("embed", item.MediaEmbedUrl));
+        }
+    }
 }
 
-<section class="py-2" style="max-width: 760px;">
+<div class="tp-bg-scenery" aria-hidden="true">
+    <svg class="tp-bg-mountains" viewBox="0 0 560 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,210 110,58 220,210" fill="currentColor" />
+        <polygon points="135,210 275,26 415,210" fill="currentColor" opacity="0.75" />
+        <polygon points="310,210 430,78 560,210" fill="currentColor" opacity="0.55" />
+    </svg>
+
+    <svg class="tp-bg-river" viewBox="0 0 260 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 260 0 C 165 55, 225 125, 135 190 C 55 248, 175 315, 95 420 L 260 420 Z" fill="currentColor" opacity="0.45" />
+        <path d="M 235 0 C 145 55, 200 125, 112 190 C 35 248, 150 315, 72 420" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    </svg>
+
+    <svg class="tp-bg-umbrella" viewBox="0 0 150 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="88" y1="42" x2="148" y2="156" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 16 74 C 24 22, 92 8, 146 42 C 112 58, 92 66, 86 84 C 66 72, 42 68, 16 74 Z" fill="currentColor" />
+    </svg>
+
+    <svg class="tp-bg-cone" viewBox="0 0 95 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="0,12 66,70 0,128" fill="currentColor" />
+        <rect x="0" y="96" width="95" height="10" rx="3" fill="currentColor" opacity="0.7" />
+    </svg>
+</div>
+
+<section class="py-2 tp-details-page">
     <a asp-controller="Calatorii"
        asp-action="Details"
        asp-route-id="@Model.CalatorieId"
-       class="small text-decoration-none text-muted d-inline-block mb-2">
+       class="small text-decoration-none text-muted d-inline-block mb-3">
         &larr; Back to trip
     </a>
 
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                 <span class="tp-stamp">@Model.Status</span>
                 @if (Model.Calatorie != null)
                 {
@@ -36,28 +92,228 @@
         }
     </div>
 
-    <div class="tp-card p-4">
-        <h2 class="tp-serif h5 fw-bold mb-3">Description</h2>
-        <p class="mb-4" style="line-height: 1.7;">
-            @(string.IsNullOrWhiteSpace(Model.Descriere) ? "No description provided." : Model.Descriere)
-        </p>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <div class="tp-card tp-overview-postcard p-4 mb-4">
+                <h2 class="tp-serif h5 fw-bold mb-3">Description</h2>
+                <p class="mb-0" style="line-height: 1.7;">
+                    @(string.IsNullOrWhiteSpace(Model.Descriere) ? "No description provided." : Model.Descriere)
+                </p>
+            </div>
 
-        <dl class="row mb-0 small">
-            <dt class="col-sm-4 text-muted">Start</dt>
-            <dd class="col-sm-8">@(startTime.HasValue ? startTime.Value.ToString("dd MMM yyyy, HH:mm") : "Not set")</dd>
+            @if (slides.Any())
+            {
+                <div class="tp-card p-4" style="background: rgba(255, 255, 255, 0.72);" data-gallery>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="tp-serif h5 fw-bold mb-0">Media gallery</h2>
+                            <span class="badge rounded-pill text-bg-light border" data-counter>1 / @slides.Count</span>
+                        </div>
 
-            <dt class="col-sm-4 text-muted">End</dt>
-            <dd class="col-sm-8">@(endTime.HasValue ? endTime.Value.ToString("dd MMM yyyy, HH:mm") : "Not set")</dd>
+                        @if (slides.Count > 1)
+                        {
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" data-prev aria-label="Previous slide">&larr; Prev</button>
+                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" data-next aria-label="Next slide">Next &rarr;</button>
+                            </div>
+                        }
+                    </div>
 
-            <dt class="col-sm-4 text-muted">Assigned to</dt>
-            <dd class="col-sm-8">@(Model.UtilizatorAtribuit?.UserName ?? Model.UtilizatorAtribuit?.Email ?? "Unassigned")</dd>
+                    <div class="d-flex gap-3 pb-2"
+                         style="overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;"
+                         data-track>
+                        @for (var i = 0; i < slides.Count; i++)
+                        {
+                            var slide = slides[i];
+                            var badge = slide.Kind == "image" ? "Image"
+                                : slide.Kind == "video" ? "Video"
+                                : slide.Kind == "embed" ? "Embed"
+                                : "File";
 
-            <dt class="col-sm-4 text-muted">Last modified</dt>
-            <dd class="col-sm-8 mb-0">
-                @(Model.DataUltimeiModificari.HasValue
-                    ? Model.DataUltimeiModificari.Value.ToString("dd MMM yyyy, HH:mm:ss") + " UTC"
-                    : "Not modified yet")
-            </dd>
-        </dl>
+                            <div class="flex-shrink-0 w-100 p-2 rounded-4 border"
+                                 style="scroll-snap-align: start; scroll-snap-stop: always; background: #f6f2eb; border-color: var(--tp-border) !important;"
+                                 data-slide>
+                                <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                                    <span class="badge rounded-pill text-bg-light border">@badge</span>
+                                    <span class="small text-muted">@(i + 1) of @slides.Count</span>
+                                </div>
+
+                                @if (slide.Kind == "image")
+                                {
+                                    <img src="@slide.Url" alt="@Model.Titlu" class="rounded-3 w-100" style="height: 420px; object-fit: cover;" />
+                                }
+                                else if (slide.Kind == "video")
+                                {
+                                    <video controls playsinline preload="metadata" class="w-100 rounded-3" style="height: 420px; object-fit: contain; background: #000;">
+                                        <source src="@slide.Url" />
+                                    </video>
+                                }
+                                else if (slide.Kind == "embed")
+                                {
+                                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
+                                        <iframe data-embed-src="@slide.Url"
+                                                title="@Model.Titlu"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowfullscreen
+                                                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="p-4 text-center">
+                                        <a href="@slide.Url" target="_blank" rel="noopener noreferrer">Open uploaded file</a>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if (slides.Count > 1)
+                    {
+                        <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
+                            @for (var i = 0; i < slides.Count; i++)
+                            {
+                                <button type="button"
+                                        class="btn p-0 rounded-circle border @(i == 0 ? "bg-dark" : "bg-light")"
+                                        style="width: 10px; height: 10px;"
+                                        aria-label="Go to slide @(i + 1)"
+                                        data-dot></button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else if (canManage)
+            {
+                <div class="tp-card p-4 text-center" style="background: rgba(255, 255, 255, 0.55); border-style: dashed;">
+                    <div class="small text-muted mb-2">No media attached yet.</div>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                        Add photos or video
+                    </a>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="tp-card-sand p-4 border rounded-3" style="border-color: var(--tp-border) !important;">
+                <h2 class="tp-serif h6 fw-bold mb-3">Activity details</h2>
+
+                <dl class="mb-0 small">
+                    <dt class="text-muted">Start</dt>
+                    <dd class="mb-3">@(startTime.HasValue ? startTime.Value.ToString("dd MMM yyyy, HH:mm") : "Not set")</dd>
+
+                    <dt class="text-muted">End</dt>
+                    <dd class="mb-3">@(endTime.HasValue ? endTime.Value.ToString("dd MMM yyyy, HH:mm") : "Not set")</dd>
+
+                    <dt class="text-muted">Assigned to</dt>
+                    <dd class="mb-3">@(Model.UtilizatorAtribuit?.UserName ?? Model.UtilizatorAtribuit?.Email ?? "Unassigned")</dd>
+
+                    <dt class="text-muted">Last modified</dt>
+                    <dd class="mb-0">
+                        @(Model.DataUltimeiModificari.HasValue
+                            ? Model.DataUltimeiModificari.Value.ToString("dd MMM yyyy, HH:mm:ss") + " UTC"
+                            : "Not modified yet")
+                    </dd>
+                </dl>
+            </div>
+        </div>
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const gallery = document.querySelector("[data-gallery]");
+            if (!(gallery instanceof HTMLElement)) return;
+
+            const track = gallery.querySelector("[data-track]");
+            if (!(track instanceof HTMLElement)) return;
+
+            const slides = Array.from(track.querySelectorAll("[data-slide]"));
+            const dots = Array.from(gallery.querySelectorAll("[data-dot]"));
+            const counter = gallery.querySelector("[data-counter]");
+            const prev = gallery.querySelector("[data-prev]");
+            const next = gallery.querySelector("[data-next]");
+
+            let current = 0;
+            let timer = 0;
+
+            const clamp = (index = 0) => Math.max(0, Math.min(slides.length - 1, index));
+
+            const offsetOf = (index = 0) =>
+                slides[index].getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+
+            const updateMedia = (index = 0) => {
+                const slide = slides[index];
+                const active = index === current;
+                const video = slide.querySelector("video");
+                if (video instanceof HTMLVideoElement && !active) video.pause();
+
+                const frame = slide.querySelector("iframe[data-embed-src]");
+                if (!(frame instanceof HTMLIFrameElement)) return;
+
+                const url = frame.getAttribute("data-embed-src");
+                if (active) {
+                    if (url && !frame.hasAttribute("src")) frame.setAttribute("src", url);
+                } else if (frame.hasAttribute("src")) {
+                    const empty = frame.cloneNode(false);
+                    if (empty instanceof HTMLIFrameElement) {
+                        empty.removeAttribute("src");
+                        frame.replaceWith(empty);
+                    }
+                }
+            };
+
+            const sync = (index = 0) => {
+                current = clamp(index);
+
+                if (counter) counter.textContent = `${current + 1} / ${slides.length}`;
+                if (prev) prev.toggleAttribute("disabled", current === 0);
+                if (next) next.toggleAttribute("disabled", current === slides.length - 1);
+
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle("bg-dark", i === current);
+                    dot.classList.toggle("bg-light", i !== current);
+                });
+
+                slides.forEach((_, i) => updateMedia(i));
+            };
+
+            const go = (index = 0) => {
+                if (slides.length === 0) return;
+                track.scrollTo({ left: offsetOf(clamp(index)), behavior: "smooth" });
+            };
+
+            const nearest = () => {
+                let best = 0;
+                let min = Infinity;
+                slides.forEach((_, i) => {
+                    const distance = Math.abs(offsetOf(i) - track.scrollLeft);
+                    if (distance < min) {
+                        min = distance;
+                        best = i;
+                    }
+                });
+                return best;
+            };
+
+            if (prev) prev.addEventListener("click", () => go(current - 1));
+            if (next) next.addEventListener("click", () => go(current + 1));
+            dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
+
+            track.addEventListener("scroll", () => {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(() => {
+                    const index = nearest();
+                    if (index !== current) sync(index);
+                }, 100);
+            }, { passive: true });
+
+            window.addEventListener("resize", () => {
+                if (slides.length > 0) track.scrollTo({ left: offsetOf(current), behavior: "auto" });
+            });
+
+            sync(0);
+        })();
+    </script>
+}

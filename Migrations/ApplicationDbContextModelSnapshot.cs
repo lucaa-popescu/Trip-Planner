@@ -261,6 +261,14 @@ namespace TripPlanner.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("MediaEmbedUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("MediaPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -279,6 +287,33 @@ namespace TripPlanner.Migrations
                     b.HasIndex("UtilizatorAtribuitId");
 
                     b.ToTable("Activitati");
+                });
+
+            modelBuilder.Entity("TripPlanner.Models.ActivitateMedia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivitateId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataAdaugarii")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MediaEmbedUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MediaPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivitateId");
+
+                    b.ToTable("ActivitatiMedia");
                 });
 
             modelBuilder.Entity("TripPlanner.Models.Calatorie", b =>
@@ -460,6 +495,17 @@ namespace TripPlanner.Migrations
                     b.Navigation("UtilizatorAtribuit");
                 });
 
+            modelBuilder.Entity("TripPlanner.Models.ActivitateMedia", b =>
+                {
+                    b.HasOne("TripPlanner.Models.Activitate", "Activitate")
+                        .WithMany("MediaItems")
+                        .HasForeignKey("ActivitateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Activitate");
+                });
+
             modelBuilder.Entity("TripPlanner.Models.Calatorie", b =>
                 {
                     b.HasOne("TripPlanner.Models.Utilizator", "Autor")
@@ -512,6 +558,8 @@ namespace TripPlanner.Migrations
             modelBuilder.Entity("TripPlanner.Models.Activitate", b =>
                 {
                     b.Navigation("Comentarii");
+
+                    b.Navigation("MediaItems");
                 });
 
             modelBuilder.Entity("TripPlanner.Models.Calatorie", b =>

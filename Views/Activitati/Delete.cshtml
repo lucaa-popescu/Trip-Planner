@@ -38,6 +38,13 @@
             </dd>
         </dl>
 
+        @if (!string.IsNullOrWhiteSpace(Model.MediaPath) || !string.IsNullOrWhiteSpace(Model.MediaEmbedUrl) || Model.MediaItems.Any())
+        {
+            <p class="small text-muted mb-3">
+                Media attached to this activity will also be removed.
+            </p>
+        }
+
         <form asp-action="Delete" method="post" class="d-flex gap-2">
             <input type="hidden" asp-for="Id" />
             <button type="submit" class="btn btn-danger rounded-pill px-4">Confirm delete</button>

@@ -16,6 +16,8 @@ namespace TripPlanner.Data
         public DbSet<Activitate> Activitati => Set<Activitate>();
         public DbSet<Comentariu> Comentarii => Set<Comentariu>();
 
+        public DbSet<ActivitateMedia> ActivitatiMedia => Set<ActivitateMedia>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -67,6 +69,13 @@ namespace TripPlanner.Data
                 .WithMany(u => u.Comentarii)
                 .HasForeignKey(cm => cm.AutorId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ActivitateMedia>()
+                .HasOne(am => am.Activitate)
+                .WithMany(a => a.MediaItems)
+                .HasForeignKey(am => am.ActivitateId)
+                .OnDelete(DeleteBehavior.Cascade);
+
         }
     }
 }
