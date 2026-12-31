@@ -14,7 +14,7 @@
     <h1 class="tp-serif h2 fw-bold mb-1">Add activity</h1>
     <p class="text-muted small mb-4">All required fields are validated before saving.</p>
 
-    <form asp-action="Create" method="post" class="tp-card p-4">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="tp-card p-4">
         <input asp-for="CalatorieId" type="hidden" />
         <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
 
@@ -56,6 +56,25 @@
                 </select>
                 <span asp-validation-for="UtilizatorAtribuitId" class="text-danger small"></span>
             </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="mediaFile" class="form-label fw-semibold">Media upload (image or video)</label>
+            <input id="mediaFile"
+                   name="mediaFile"
+                   type="file"
+                   class="form-control"
+                   accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/*,video/*" />
+            <div class="form-text">Images up to 10 MB, videos up to 50 MB.</div>
+            @Html.ValidationMessage("mediaFile", "", new { @class = "text-danger small" })
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MediaEmbedUrl" class="form-label fw-semibold">Embed URL (YouTube / Vimeo)</label>
+            <input asp-for="MediaEmbedUrl"
+                   class="form-control"
+                   placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..." />
+            <span asp-validation-for="MediaEmbedUrl" class="text-danger small"></span>
         </div>
 
         <div class="d-flex gap-2 mt-4">

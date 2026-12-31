@@ -39,6 +39,14 @@ namespace TripPlanner.Models
         [Display(Name = "Status activitate")]
         public Status Status { get; set; } = Status.DeFacut;
 
+        [StringLength(500)]
+        [Display(Name = "Fișier media")]
+        public string? MediaPath { get; set; }
+
+        [StringLength(500)]
+        [Display(Name = "Link embed (YouTube / Vimeo)")]
+        public string? MediaEmbedUrl { get; set; }
+
         [Required]
         [Display(Name = "Calatorie")]
         public int CalatorieId { get; set; }

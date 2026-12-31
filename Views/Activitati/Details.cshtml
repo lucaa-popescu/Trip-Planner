@@ -5,6 +5,11 @@
     var canManage = ViewBag.CanManage as bool? ?? false;
     var startTime = Model.DataInceput ?? Model.DataActivitate;
     var endTime = Model.DataFinalizare;
+
+    var isImage = ViewBag.IsImageMedia as bool? ?? false;
+    var isVideo = ViewBag.IsVideoMedia as bool? ?? false;
+    var hasFile = !string.IsNullOrWhiteSpace(Model.MediaPath);
+    var hasEmbed = !string.IsNullOrWhiteSpace(Model.MediaEmbedUrl);
 }
 
 <section class="py-2" style="max-width: 760px;">
@@ -60,4 +65,49 @@
             </dd>
         </dl>
     </div>
+
+    @if (hasFile || hasEmbed)
+    {
+        <div class="tp-card p-4 mt-4">
+            <h2 class="tp-serif h5 fw-bold mb-3">Media</h2>
+
+            @if (hasFile)
+            {
+                <div class="@(hasEmbed ? "mb-3" : "mb-0")">
+                    @if (isImage)
+                    {
+                        <img src="@Model.MediaPath"
+                             alt="@Model.Titlu"
+                             class="img-fluid rounded-3 border"
+                             style="max-height: 440px; width: 100%; object-fit: cover; border-color: var(--tp-border) !important;" />
+                    }
+                    else if (isVideo)
+                    {
+                        <video controls
+                               class="w-100 rounded-3 border"
+                               style="max-height: 440px; border-color: var(--tp-border) !important;">
+                            <source src="@Model.MediaPath" />
+                            Your browser does not support video playback.
+                        </video>
+                    }
+                    else
+                    {
+                        <a href="@Model.MediaPath" target="_blank" rel="noopener noreferrer">Open uploaded file</a>
+                    }
+                </div>
+            }
+
+            @if (hasEmbed)
+            {
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden border" style="border-color: var(--tp-border) !important;">
+                    <iframe src="@Model.MediaEmbedUrl"
+                            title="@Model.Titlu"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+            }
+        </div>
+    }
 </section>

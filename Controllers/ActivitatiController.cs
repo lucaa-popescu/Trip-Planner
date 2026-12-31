@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using TripPlanner.Data;
 using TripPlanner.Models;
 using TripPlanner.Models.Enums;
+using TripPlanner.Services;
 
 namespace TripPlanner.Controllers
 {
@@ -14,11 +15,19 @@ namespace TripPlanner.Controllers
     {
         private readonly ApplicationDbContext db;
         private readonly UserManager<Utilizator> userdb;
+        private readonly IFileStorageService fileStorageService;
+        private readonly IMediaEmbedService mediaEmbedService;
 
-        public ActivitatiController(ApplicationDbContext context, UserManager<Utilizator> userManager)
+        public ActivitatiController(
+            ApplicationDbContext context,
+            UserManager<Utilizator> userManager,
+            IFileStorageService fileStorageService,
+            IMediaEmbedService mediaEmbedService)
         {
             db = context;
             userdb = userManager;
+            this.fileStorageService = fileStorageService;
+            this.mediaEmbedService = mediaEmbedService;
         }
 
         public async Task<IActionResult> Index(int? calatorieId)
@@ -83,6 +92,8 @@ namespace TripPlanner.Controllers
                 return Forbid();
 
             ViewBag.CanManage = CanManageTrip(activitate.Calatorie, userId, isAdmin);
+            ViewBag.IsImageMedia = mediaEmbedService.IsImagePath(activitate.MediaPath);
+            ViewBag.IsVideoMedia = mediaEmbedService.IsVideoPath(activitate.MediaPath);
             return View(activitate);
         }
 
@@ -117,7 +128,9 @@ namespace TripPlanner.Controllers
         [ValidateAntiForgeryToken]
         [HttpPost]
         public async Task<IActionResult> Create(
-            [Bind("CalatorieId,Titlu,Descriere,DataInceput,DataFinalizare,Status,UtilizatorAtribuitId")] Activitate activitate)
+            [Bind("CalatorieId,Titlu,Descriere,DataInceput,DataFinalizare,Status,UtilizatorAtribuitId,MediaEmbedUrl")] Activitate activitate,
+            IFormFile? mediaFile,
+            CancellationToken cancellationToken = default)
         {
             var userId = userdb.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
@@ -125,7 +138,7 @@ namespace TripPlanner.Controllers
 
             var calatorie = await db.Calatorii
                 .Include(c => c.Participanti)
-                .FirstOrDefaultAsync(c => c.Id == activitate.CalatorieId);
+                .FirstOrDefaultAsync(c => c.Id == activitate.CalatorieId, cancellationToken);
 
             if (calatorie == null)
                 return NotFound();
@@ -133,8 +146,44 @@ namespace TripPlanner.Controllers
             if (!CanManageTrip(calatorie, userId, User.IsInRole("Administrator")))
                 return Forbid();
 
+            string? savedMediaPath = null;
+
+            if (mediaFile is not null && mediaFile.Length > 0)
+            {
+                try
+                {
+                    savedMediaPath = await fileStorageService.SaveFileAsync(mediaFile, cancellationToken);
+                    activitate.MediaPath = savedMediaPath;
+                }
+                catch (InvalidOperationException ex)
+                {
+                    ModelState.AddModelError(nameof(mediaFile), ex.Message);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(activitate.MediaEmbedUrl))
+            {
+                if (mediaEmbedService.TryNormalizeEmbedUrl(activitate.MediaEmbedUrl, out var normalizedEmbed, out var embedError))
+                {
+                    activitate.MediaEmbedUrl = normalizedEmbed;
+                }
+                else
+                {
+                    ModelState.AddModelError(nameof(activitate.MediaEmbedUrl), embedError ?? "Linkul embed nu este valid.");
+                }
+            }
+            else
+            {
+                activitate.MediaEmbedUrl = null;
+            }
+
             if (!ModelState.IsValid)
             {
+                if (!string.IsNullOrWhiteSpace(savedMediaPath))
+                {
+                    await fileStorageService.DeleteFileAsync(savedMediaPath, cancellationToken);
+                }
+
                 await PopulateFormSelectListsAsync(activitate.CalatorieId, activitate.UtilizatorAtribuitId, activitate.Status);
                 return View(activitate);
             }
@@ -143,7 +192,7 @@ namespace TripPlanner.Controllers
             activitate.DataUltimeiModificari = DateTime.UtcNow;
 
             db.Activitati.Add(activitate);
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(cancellationToken);
 
             return RedirectToAction("Details", "Calatorii", new { id = activitate.CalatorieId });
         }
@@ -176,7 +225,10 @@ namespace TripPlanner.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,CalatorieId,Titlu,Descriere,DataInceput,DataFinalizare,Status,UtilizatorAtribuitId")] Activitate formModel)
+            [Bind("Id,CalatorieId,Titlu,Descriere,DataInceput,DataFinalizare,Status,UtilizatorAtribuitId,MediaEmbedUrl")] Activitate formModel,
+            IFormFile? mediaFile,
+            bool removeMedia = false,
+            CancellationToken cancellationToken = default)
         {
             if (id != formModel.Id)
                 return NotFound();
@@ -188,7 +240,7 @@ namespace TripPlanner.Controllers
             var existing = await db.Activitati
                 .Include(a => a.Calatorie)
                     .ThenInclude(c => c!.Participanti)
-                .FirstOrDefaultAsync(a => a.Id == id);
+                .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
             if (existing == null || existing.Calatorie == null)
                 return NotFound();
@@ -198,12 +250,60 @@ namespace TripPlanner.Controllers
 
             formModel.CalatorieId = existing.CalatorieId;
 
+            string? newlySavedPath = null;
+            if (mediaFile is not null && mediaFile.Length > 0)
+            {
+                try
+                {
+                    newlySavedPath = await fileStorageService.SaveFileAsync(mediaFile, cancellationToken);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    ModelState.AddModelError(nameof(mediaFile), ex.Message);
+                }
+            }
+
+            string? nextEmbedUrl = null;
+            if (!string.IsNullOrWhiteSpace(formModel.MediaEmbedUrl))
+            {
+                if (mediaEmbedService.TryNormalizeEmbedUrl(formModel.MediaEmbedUrl, out var normalizedEmbed, out var embedError))
+                {
+                    nextEmbedUrl = normalizedEmbed;
+                }
+                else
+                {
+                    ModelState.AddModelError(nameof(formModel.MediaEmbedUrl), embedError ?? "Linkul embed nu este valid.");
+                }
+            }
+
+            var nextMediaPath = newlySavedPath is not null
+                ? newlySavedPath
+                : (removeMedia ? null : existing.MediaPath);
+
             if (!ModelState.IsValid)
             {
+                if (!string.IsNullOrWhiteSpace(newlySavedPath))
+                {
+                    await fileStorageService.DeleteFileAsync(newlySavedPath, cancellationToken);
+                }
+
+                formModel.MediaPath = existing.MediaPath;
                 await PopulateFormSelectListsAsync(existing.CalatorieId, formModel.UtilizatorAtribuitId, formModel.Status);
                 return View(formModel);
             }
 
+            if (newlySavedPath is not null)
+            {
+                await fileStorageService.DeleteFileAsync(existing.MediaPath, cancellationToken);
+                existing.MediaPath = newlySavedPath;
+            }
+            else if (removeMedia)
+            {
+                await fileStorageService.DeleteFileAsync(existing.MediaPath, cancellationToken);
+                existing.MediaPath = null;
+            }
+
+            existing.MediaEmbedUrl = nextEmbedUrl;
             existing.Titlu = formModel.Titlu;
             existing.Descriere = formModel.Descriere;
             existing.DataInceput = formModel.DataInceput;
@@ -213,7 +313,7 @@ namespace TripPlanner.Controllers
             existing.UtilizatorAtribuitId = formModel.UtilizatorAtribuitId;
             existing.DataUltimeiModificari = DateTime.UtcNow;
 
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(cancellationToken);
 
             return RedirectToAction(nameof(Details), new { id = existing.Id });
         }
@@ -245,7 +345,7 @@ namespace TripPlanner.Controllers
 
         [ValidateAntiForgeryToken]
         [HttpPost, ActionName("Delete")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken = default)
         {
             var userId = userdb.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
@@ -254,7 +354,7 @@ namespace TripPlanner.Controllers
             var activitate = await db.Activitati
                 .Include(a => a.Calatorie)
                     .ThenInclude(c => c!.Participanti)
-                .FirstOrDefaultAsync(a => a.Id == id);
+                .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
             if (activitate == null || activitate.Calatorie == null)
                 return NotFound();
@@ -263,8 +363,11 @@ namespace TripPlanner.Controllers
                 return Forbid();
 
             var calatorieId = activitate.CalatorieId;
+            var mediaPath = activitate.MediaPath;
+
             db.Activitati.Remove(activitate);
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(cancellationToken);
+            await fileStorageService.DeleteFileAsync(mediaPath, cancellationToken);
 
             return RedirectToAction("Details", "Calatorii", new { id = calatorieId });
         }
