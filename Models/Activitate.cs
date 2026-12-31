@@ -21,12 +21,12 @@ namespace TripPlanner.Models
         [Display(Name = "Data activitate")]
         public DateTime? DataActivitate { get; set; }
 
-        [Required(ErrorMessage = "Data de inceput este obligatorie.")]
+        [Required(ErrorMessage = "Start date is required.")]
         [DataType(DataType.DateTime)]
         [Display(Name = "Data inceput")]
         public DateTime? DataInceput { get; set; }
 
-        [Required(ErrorMessage = "Data de finalizare este obligatorie.")]
+        [Required(ErrorMessage = "End date is required.")]
         [DataType(DataType.DateTime)]
         [Display(Name = "Data finalizare")]
         public DateTime? DataFinalizare { get; set; }
@@ -58,12 +58,14 @@ namespace TripPlanner.Models
 
         public ICollection<Comentariu> Comentarii { get; set; } = new List<Comentariu>();
 
+        public ICollection<ActivitateMedia> MediaItems { get; set; } = new List<ActivitateMedia>();
+
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (DataInceput.HasValue && DataFinalizare.HasValue && DataFinalizare.Value <= DataInceput.Value)
             {
                 yield return new ValidationResult(
-                    "Data de finalizare trebuie sa fie dupa data de inceput.",
+                    "End date must be after the start date.",
                     new[] { nameof(DataFinalizare) });
             }
         }

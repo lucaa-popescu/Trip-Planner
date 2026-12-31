@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "New activity";
+    var embedUrlsInput = ViewBag.MediaEmbedUrlsInput as string ?? Model.MediaEmbedUrl;
 }
 
 <section class="py-2" style="max-width: 760px;">
@@ -59,22 +60,25 @@
         </div>
 
         <div class="mb-3">
-            <label for="mediaFile" class="form-label fw-semibold">Media upload (image or video)</label>
-            <input id="mediaFile"
-                   name="mediaFile"
+            <label for="mediaFiles" class="form-label fw-semibold">Media gallery upload (images or videos)</label>
+            <input id="mediaFiles"
+                   name="mediaFiles"
                    type="file"
+                   multiple
                    class="form-control"
                    accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/*,video/*" />
-            <div class="form-text">Images up to 10 MB, videos up to 50 MB.</div>
-            @Html.ValidationMessage("mediaFile", "", new { @class = "text-danger small" })
+            <div class="form-text">Images up to 10 MB, videos up to 50 MB. You can select multiple files.</div>
+            @Html.ValidationMessage("mediaFiles", "", new { @class = "text-danger small" })
         </div>
 
         <div class="mb-3">
-            <label asp-for="MediaEmbedUrl" class="form-label fw-semibold">Embed URL (YouTube / Vimeo)</label>
-            <input asp-for="MediaEmbedUrl"
-                   class="form-control"
-                   placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..." />
-            <span asp-validation-for="MediaEmbedUrl" class="text-danger small"></span>
+            <label for="mediaEmbedUrls" class="form-label fw-semibold">Embed URLs (YouTube / Vimeo, one per line)</label>
+            <textarea id="mediaEmbedUrls"
+                      name="mediaEmbedUrls"
+                      rows="3"
+                      class="form-control"
+                      placeholder="https://www.youtube.com/watch?v=...&#10;https://vimeo.com/...">@embedUrlsInput</textarea>
+            @Html.ValidationMessage("mediaEmbedUrls", "", new { @class = "text-danger small" })
         </div>
 
         <div class="d-flex gap-2 mt-4">
