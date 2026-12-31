@@ -1,0 +1,76 @@
+﻿@model TripPlanner.Models.Activitate
+
+@{
+    ViewData["Title"] = "Edit activity";
+}
+
+<section class="py-2" style="max-width: 760px;">
+    <a asp-controller="Calatorii"
+       asp-action="Details"
+       asp-route-id="@Model.CalatorieId"
+       class="small text-decoration-none text-muted d-inline-block mb-2">
+        &larr; Back to trip
+    </a>
+    <h1 class="tp-serif h2 fw-bold mb-1">Edit activity</h1>
+    <p class="text-muted small mb-4">Last modified timestamp updates automatically on save.</p>
+
+    <form asp-action="Edit" method="post" class="tp-card p-4">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="CalatorieId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
+
+        <div class="mb-3">
+            <label asp-for="Titlu" class="form-label fw-semibold">Title*</label>
+            <input asp-for="Titlu" class="form-control" />
+            <span asp-validation-for="Titlu" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Descriere" class="form-label fw-semibold">Description*</label>
+            <textarea asp-for="Descriere" rows="3" class="form-control"></textarea>
+            <span asp-validation-for="Descriere" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="DataInceput" class="form-label fw-semibold">Start date &amp; time*</label>
+                <input asp-for="DataInceput" type="datetime-local" class="form-control" />
+                <span asp-validation-for="DataInceput" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DataFinalizare" class="form-label fw-semibold">End date &amp; time*</label>
+                <input asp-for="DataFinalizare" type="datetime-local" class="form-control" />
+                <span asp-validation-for="DataFinalizare" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Status" class="form-label fw-semibold">Status*</label>
+                <select asp-for="Status" asp-items="ViewBag.StatusList" class="form-select"></select>
+                <span asp-validation-for="Status" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="UtilizatorAtribuitId" class="form-label fw-semibold">Assigned to</label>
+                <select asp-for="UtilizatorAtribuitId" asp-items="ViewBag.Utilizatori" class="form-select">
+                    <option value="">-- Unassigned --</option>
+                </select>
+                <span asp-validation-for="UtilizatorAtribuitId" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-dark rounded-pill px-4">Save changes</button>
+            <a asp-controller="Calatorii"
+               asp-action="Details"
+               asp-route-id="@Model.CalatorieId"
+               class="btn btn-outline-secondary rounded-pill px-4">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

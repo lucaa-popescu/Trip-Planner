@@ -1,0 +1,52 @@
+﻿@model TripPlanner.Models.Activitate
+
+@{
+    ViewData["Title"] = "Delete activity";
+    var startTime = Model.DataInceput ?? Model.DataActivitate;
+    var endTime = Model.DataFinalizare;
+}
+
+<section class="py-2" style="max-width: 760px;">
+    <a asp-controller="Calatorii"
+       asp-action="Details"
+       asp-route-id="@Model.CalatorieId"
+       class="small text-decoration-none text-muted d-inline-block mb-2">
+        &larr; Back to trip
+    </a>
+
+    <h1 class="tp-serif h2 fw-bold mb-1">Delete activity</h1>
+    <p class="text-muted small mb-4">Are you sure you want to remove this activity?</p>
+
+    <div class="tp-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="tp-stamp">@Model.Status</span>
+            @if (Model.Calatorie != null)
+            {
+                <span class="small text-muted">@Model.Calatorie.Titlu</span>
+            }
+        </div>
+        <h2 class="tp-serif h4 fw-bold mb-3">@Model.Titlu</h2>
+
+        <dl class="row mb-4 small">
+            <dt class="col-sm-4 text-muted">Schedule</dt>
+            <dd class="col-sm-8 mb-0">
+                @(startTime.HasValue && endTime.HasValue
+                    ? $"{startTime.Value:dd MMM yyyy, HH:mm} - {endTime.Value:dd MMM yyyy, HH:mm}"
+                    : startTime.HasValue
+                        ? startTime.Value.ToString("dd MMM yyyy, HH:mm")
+                        : "Not set")
+            </dd>
+        </dl>
+
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger rounded-pill px-4">Confirm delete</button>
+            <a asp-controller="Calatorii"
+               asp-action="Details"
+               asp-route-id="@Model.CalatorieId"
+               class="btn btn-outline-secondary rounded-pill px-4">
+                Cancel
+            </a>
+        </form>
+    </div>
+</section>
