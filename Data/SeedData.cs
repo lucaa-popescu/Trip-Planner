@@ -78,7 +78,8 @@ namespace TripPlanner.Data
                 status: Status.Finalizata,
                 start: DateTime.UtcNow.Date.AddDays(-13).AddHours(17),
                 end: DateTime.UtcNow.Date.AddDays(-13).AddHours(19).AddMinutes(30),
-                assignedUserId: luca.Id);
+                assignedUserId: luca.Id,
+                mediaPaths: new[] { "/seed-images/bucharest.jpg" });
 
             await EnsureActivityAsync(
                 context,
@@ -108,7 +109,8 @@ namespace TripPlanner.Data
                 status: Status.DeFacut,
                 start: DateTime.UtcNow.Date.AddDays(6).AddHours(11),
                 end: DateTime.UtcNow.Date.AddDays(6).AddHours(13).AddMinutes(30),
-                assignedUserId: null);
+                assignedUserId: null,
+                mediaPaths: new[] { "/seed-images/dragasani.jpg" });
 
             await EnsureActivityAsync(
                 context,
@@ -128,7 +130,8 @@ namespace TripPlanner.Data
                 status: Status.DeFacut,
                 start: DateTime.UtcNow.Date.AddDays(12).AddHours(17),
                 end: DateTime.UtcNow.Date.AddDays(12).AddHours(20),
-                assignedUserId: luca.Id);
+                assignedUserId: luca.Id,
+                mediaPaths: new[] { "/seed-images/paris.webp" });
 
             await context.SaveChangesAsync();
         }
@@ -222,13 +225,16 @@ namespace TripPlanner.Data
             Status status,
             DateTime start,
             DateTime end,
-            string? assignedUserId)
+            string? assignedUserId,
+            IEnumerable<string>? mediaPaths = null)
         {
-            var exists = await context.Activitati
-                .AnyAsync(a => a.CalatorieId == calatorieId && a.Titlu == titlu);
+            var activity = await context.Activitati
+                .Include(a => a.MediaItems)
+                .FirstOrDefaultAsync(a => a.CalatorieId == calatorieId && a.Titlu == titlu);
 
-            if (!exists)
-                context.Activitati.Add(new Activitate
+            if (activity == null)
+            {
+                activity = new Activitate
                 {
                     CalatorieId = calatorieId,
                     Titlu = titlu,
@@ -239,7 +245,35 @@ namespace TripPlanner.Data
                     DataActivitate = start,
                     DataUltimeiModificari = DateTime.UtcNow,
                     UtilizatorAtribuitId = assignedUserId
-                });
+                };
+
+                context.Activitati.Add(activity);
+                await context.SaveChangesAsync();
+            }
+            
+            if (mediaPaths == null) 
+                return;
+
+            var existingPaths = activity.MediaItems
+                .Where(m => !string.IsNullOrWhiteSpace(m.MediaPath))
+                .Select(m => m.MediaPath!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var path in mediaPaths.Where(p => !string.IsNullOrWhiteSpace(p)))
+            {
+                var normalized = path.StartsWith("/") ? path : "/" + path.Replace("\\", "/");
+                if (!existingPaths.Contains(normalized))
+                {
+                    context.ActivitatiMedia.Add(new ActivitateMedia
+                    {
+                        ActivitateId = activity.Id,
+                        MediaPath = normalized,
+                        DataAdaugarii = DateTime.UtcNow
+                    });
+                    existingPaths.Add(normalized);
+                }
+            }
+            await context.SaveChangesAsync();
         }
     }
 }

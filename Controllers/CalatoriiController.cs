@@ -103,7 +103,7 @@ namespace TripPlanner.Controllers
         [ValidateAntiForgeryToken]
         [HttpPost]
         public async Task<IActionResult> Create(
-            [Bind("Titlu,Destinatie,Descriere,DataInceput,DataSfarsit,UrlMedia,Media")] Calatorie calatorie)
+            [Bind("Titlu,Destinatie,Descriere,DataInceput,DataSfarsit")] Calatorie calatorie)
         {
             var userId = userdb.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
@@ -168,7 +168,7 @@ namespace TripPlanner.Controllers
         [ValidateAntiForgeryToken]
         [HttpPost]
         public async Task <IActionResult> Edit(
-            int id, [Bind("Id,Titlu,Destinatie,Descriere,DataInceput,DataSfarsit,UrlMedia,Media")] Calatorie formModel)
+            int id, [Bind("Id,Titlu,Destinatie,Descriere,DataInceput,DataSfarsit")] Calatorie formModel)
         {
             if (id != formModel.Id)
                 return NotFound();
@@ -199,8 +199,6 @@ namespace TripPlanner.Controllers
             existing.Descriere = formModel.Descriere;
             existing.DataInceput = formModel.DataInceput;
             existing.DataSfarsit = formModel.DataSfarsit;
-            existing.UrlMedia = formModel.UrlMedia;
-            existing.Media = formModel.Media;
 
             await db.SaveChangesAsync();
             return RedirectToAction(nameof(Details), new { id = existing.Id });
