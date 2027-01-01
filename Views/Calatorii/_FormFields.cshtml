@@ -36,20 +36,3 @@
     <textarea asp-for="Descriere" rows="4" class="form-control"></textarea>
     <span asp-validation-for="Descriere" class="text-danger small"></span>
 </div>
-
-<div class="row g-3 mb-3">
-    <div class="col-md-8">
-        <label asp-for="UrlMedia" class="form-label fw-semibold">Photo/video</label>
-        <input asp-for="UrlMedia" class="form-control" placeholder="https://..." />
-        <span asp-validation-for="UrlMedia" class="text-danger small"></span>
-    </div>
-    <div class="col-md-4">
-        <label asp-for="Media" class="form-label fw-semibold">Media type</label>
-        <select asp-for="Media"
-                asp-items="Html.GetEnumSelectList<TripPlanner.Models.Enums.Media>()"
-                class="form-select">
-            <option value="">-- None --</option>
-        </select>
-        <span asp-validation-for="Media" class="text-danger small"></span>
-    </div>
-</div>

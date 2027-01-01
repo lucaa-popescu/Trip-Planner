@@ -2,7 +2,7 @@
 {
     public enum Media
     {
-        Foto = 1,
+        Photo = 1,
         Video = 2
     }
 }
