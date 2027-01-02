@@ -3,6 +3,7 @@ using System.Diagnostics;
 using TripPlanner.Models;
 using TripPlanner.Models.ViewModels;
 using TripPlanner.Models.Enums;
+using TripPlanner.Services;
 
 namespace TripPlanner.Controllers
 {
@@ -79,6 +80,31 @@ namespace TripPlanner.Controllers
             };
             return View(model);
         }
+
+#if DEBUG
+        [HttpGet("/dev/test-ai-summary")]
+        public async Task<IActionResult> TestAiSummary(
+            [FromServices] IAiSummaryService aiSummaryService,
+            CancellationToken ct)
+        {
+            var sampleActivities = new List<TripActivityPromptItem>
+    {
+        new("Zbor București - Roma", null, new DateTime(2027, 5, 10), new DateTime(2027, 5, 10, 8, 0, 0), new DateTime(2027, 5, 10, 9, 30, 0), "Finalizata"),
+        new("Colosseum", "Tur ghidat", new DateTime(2027, 5, 10), new DateTime(2027, 5, 10, 11, 0, 0), new DateTime(2027, 5, 10, 13, 0, 0), "DeFacut"),
+        new("Trastevere", null, new DateTime(2027, 5, 11), new DateTime(2027, 5, 11, 19, 0, 0), null, "InDesfasurare")
+    };
+
+            var result = await aiSummaryService.GenerateTripSummaryAsync(
+                tripTitle: "City Break Roma",
+                destination: "Roma, Italia",
+                startDate: new DateTime(2027, 5, 10),
+                endDate: new DateTime(2027, 5, 12),
+                activities: sampleActivities,
+                cancellationToken: ct);
+
+            return Ok(result);
+        }
+#endif
 
         public IActionResult Privacy()
         {
