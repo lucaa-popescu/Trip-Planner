@@ -32,22 +32,37 @@ namespace TripPlanner.Services
                     ErrorMessage: "API key is not configured.");
             }
 
+            var endpoint = BuildEndpoint(_options.Endpoint, _options.Model);
             var prompt = BuildPrompt(tripTitle, destination, startDate, endDate, activities);
 
             var payload = new
             {
-                model = _options.Model,
-                messages = new[]
+                system_instruction = new
                 {
-                    new { role = "system", content = "You are a helpful assistant that summarizes trip itineraries." },
-                    new { role = "user", content = prompt }
+                    parts = new[]
+                    {
+                        new { text = "You are a helpful assistant that summarizes trip itineraries." }
+                    }
                 },
-                temperature = 0.4
+                contents = new[]
+                {
+                    new
+                    {
+                        parts = new[]
+                        {
+                            new { text = prompt }
+                        }
+                    }
+                },
+                generationConfig = new
+                {
+                    temperature = 0.4
+                }
             };
 
-            using var request = new HttpRequestMessage(HttpMethod.Post, _options.Endpoint);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey);
-            request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
+            request.Headers.Add("x-goog-api-key", _options.ApiKey.Trim());
+            request.Content = JsonContent.Create(payload);
 
             try
             {
@@ -55,14 +70,16 @@ namespace TripPlanner.Services
                 var json = await response.Content.ReadAsStringAsync(cancellationToken);
 
                 if (!response.IsSuccessStatusCode)
-                    return new AiSummaryResult(Success: false, Summary: null, ErrorMessage: $"API request failed with status code {response.StatusCode}: {json}");
+                {
+                    var detail = ExtractErrorMessage(json);
+                    return new AiSummaryResult(
+                        Success: false,
+                        Summary: null,
+                        ErrorMessage: $"API request failed with status code {response.StatusCode}: {detail}");
+                }
 
                 using var document = JsonDocument.Parse(json);
-                var content = document.RootElement
-                    .GetProperty("choices")[0]
-                    .GetProperty("message")
-                    .GetProperty("content")
-                    .GetString();
+                var content = ExtractCandidateText(document.RootElement);
 
                 return new AiSummaryResult(
                     Success: !string.IsNullOrWhiteSpace(content),
@@ -81,6 +98,51 @@ namespace TripPlanner.Services
             {
                 return new AiSummaryResult(Success: false, Summary: null, ErrorMessage: "Failed to parse the API response.");
             }
+        }
+
+        private static string BuildEndpoint(string? endpoint, string? model)
+        {
+            var resolvedModel = string.IsNullOrWhiteSpace(model) ? "gemini-2.5-flash" : model.Trim();
+            var raw = string.IsNullOrWhiteSpace(endpoint)
+                ? "https://generativelanguage.googleapis.com/v1beta/models"
+                : endpoint.Trim().TrimEnd('/');
+
+            if (raw.EndsWith(":generateContent", StringComparison.OrdinalIgnoreCase))
+                return raw;
+
+            if (raw.EndsWith($"/models/{resolvedModel}", StringComparison.OrdinalIgnoreCase))
+                return $"{raw}:generateContent";
+
+            return $"{raw}/{resolvedModel}:generateContent";
+        }
+
+        private static string? ExtractCandidateText(JsonElement root)
+        {
+            if (!root.TryGetProperty("candidates", out var candidates) ||
+                candidates.ValueKind != JsonValueKind.Array ||
+                candidates.GetArrayLength() == 0)
+            {
+                return null;
+            }
+
+            var first = candidates[0];
+            if (!first.TryGetProperty("content", out var content) ||
+                !content.TryGetProperty("parts", out var parts) ||
+                parts.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            var sb = new StringBuilder();
+            foreach (var part in parts.EnumerateArray())
+            {
+                if (part.TryGetProperty("text", out var textProp) && textProp.ValueKind == JsonValueKind.String)
+                {
+                    sb.AppendLine(textProp.GetString());
+                }
+            }
+
+            return sb.ToString();
         }
 
         private static string BuildPrompt(
@@ -135,7 +197,7 @@ namespace TripPlanner.Services
             {
             }
 
-            return "Ai service request failed";
+            return string.IsNullOrWhiteSpace(json) ? "Ai service request failed" : json;
         }
     }
 }

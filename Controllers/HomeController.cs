@@ -87,40 +87,22 @@ namespace TripPlanner.Controllers
             [FromServices] IAiSummaryService aiSummaryService,
             CancellationToken ct)
         {
-            var activities = new List<TripActivityPromptItem>
-            {
-                new(
-                    Titlu: "Vizită Muzeul Luvru",
-                    Descriere: "Bilete rezervate dimineața",
-                    DataReferinta: new DateTime(2027, 5, 10),
-                    DataInceput: new DateTime(2027, 5, 10, 9, 30, 0),
-                    DataSfarsit: new DateTime(2027, 5, 10, 12, 0, 0),
-                    Status: "Planificat"),
-                new(
-                    Titlu: "Croazieră pe Sena",
-                    Descriere: null,
-                    DataReferinta: new DateTime(2027, 5, 11),
-                    DataInceput: new DateTime(2027, 5, 11, 18, 0, 0),
-                    DataSfarsit: new DateTime(2027, 5, 11, 19, 30, 0),
-                    Status: "Confirmat"),
-                new(
-                    Titlu: "Check-in hotel",
-                    Descriere: "Bagaje",
-                    DataReferinta: new DateTime(2027, 5, 10),
-                    DataInceput: new DateTime(2027, 5, 10, 14, 0, 0),
-                    DataSfarsit: null,
-                    Status: "Completat")
-            };
+            var sampleActivities = new List<TripActivityPromptItem>
+    {
+        new("Zbor București - Roma", null, new DateTime(2027, 5, 10), new DateTime(2027, 5, 10, 8, 0, 0), new DateTime(2027, 5, 10, 9, 30, 0), "Finalizata"),
+        new("Colosseum", "Tur ghidat", new DateTime(2027, 5, 10), new DateTime(2027, 5, 10, 11, 0, 0), new DateTime(2027, 5, 10, 13, 0, 0), "DeFacut"),
+        new("Trastevere", null, new DateTime(2027, 5, 11), new DateTime(2027, 5, 11, 19, 0, 0), null, "InDesfasurare")
+    };
 
             var result = await aiSummaryService.GenerateTripSummaryAsync(
-                tripTitle: "City break Paris",
-                destination: "Paris, Franța",
+                tripTitle: "City Break Roma",
+                destination: "Roma, Italia",
                 startDate: new DateTime(2027, 5, 10),
                 endDate: new DateTime(2027, 5, 12),
-                activities: activities,
+                activities: sampleActivities,
                 cancellationToken: ct);
 
-            return Json(result);
+            return Ok(result);
         }
 #endif
 

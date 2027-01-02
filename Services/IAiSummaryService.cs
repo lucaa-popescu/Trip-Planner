@@ -3,9 +3,10 @@
     public sealed class AiSummaryOptions
     {
         public const string SectionName = "AiSummary";
-        public string Provider { get; set; } = "OpenAi";
-        public string Model { get; set; } = "gpt-4o-mini";
-        public string Endpoint { get; set; } = "https://api.openai.com/v1/chat/completions";
+
+        public string Provider { get; set; } = "Gemini";
+        public string Model { get; set; } = "gemini-3.5-flash-lite";
+        public string Endpoint { get; set; } = "https://generativelanguage.googleapis.com/v1beta/models";
         public string? ApiKey { get; set; }
         public int TimeoutSeconds { get; set; } = 20;
     }
@@ -28,7 +29,7 @@
     {
         Task<AiSummaryResult> GenerateTripSummaryAsync(
             string tripTitle,
-            string destination,
+            string? destination,
             DateTime? startDate,
             DateTime? endDate,
             IEnumerable<TripActivityPromptItem> activities,
