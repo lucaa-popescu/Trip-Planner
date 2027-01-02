@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TripPlanner.Data;
 using TripPlanner.Models;
 using TripPlanner.Services;
@@ -34,6 +35,15 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddScoped<IMediaEmbedService, MediaEmbedService>();
 builder.Services.AddScoped<ICalatorieAccessService, CalatorieAccessService>();
+
+builder.Services.Configure<AiSummaryOptions>(builder.Configuration.GetSection(AiSummaryOptions.SectionName));
+
+builder.Services.AddHttpClient<IAiSummaryService, AiSummaryService>((sp, client) =>
+{
+    var options = sp.GetRequiredService<IOptions<AiSummaryOptions>>().Value;
+    var timeoutSeconds = options.TimeoutSeconds > 0 ? options.TimeoutSeconds : 20;
+    client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
+});
 
 var app = builder.Build();
 

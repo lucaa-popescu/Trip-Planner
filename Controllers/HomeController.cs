@@ -3,6 +3,7 @@ using System.Diagnostics;
 using TripPlanner.Models;
 using TripPlanner.Models.ViewModels;
 using TripPlanner.Models.Enums;
+using TripPlanner.Services;
 
 namespace TripPlanner.Controllers
 {
@@ -79,6 +80,49 @@ namespace TripPlanner.Controllers
             };
             return View(model);
         }
+
+#if DEBUG
+        [HttpGet("/dev/test-ai-summary")]
+        public async Task<IActionResult> TestAiSummary(
+            [FromServices] IAiSummaryService aiSummaryService,
+            CancellationToken ct)
+        {
+            var activities = new List<TripActivityPromptItem>
+            {
+                new(
+                    Titlu: "Vizită Muzeul Luvru",
+                    Descriere: "Bilete rezervate dimineața",
+                    DataReferinta: new DateTime(2027, 5, 10),
+                    DataInceput: new DateTime(2027, 5, 10, 9, 30, 0),
+                    DataSfarsit: new DateTime(2027, 5, 10, 12, 0, 0),
+                    Status: "Planificat"),
+                new(
+                    Titlu: "Croazieră pe Sena",
+                    Descriere: null,
+                    DataReferinta: new DateTime(2027, 5, 11),
+                    DataInceput: new DateTime(2027, 5, 11, 18, 0, 0),
+                    DataSfarsit: new DateTime(2027, 5, 11, 19, 30, 0),
+                    Status: "Confirmat"),
+                new(
+                    Titlu: "Check-in hotel",
+                    Descriere: "Bagaje",
+                    DataReferinta: new DateTime(2027, 5, 10),
+                    DataInceput: new DateTime(2027, 5, 10, 14, 0, 0),
+                    DataSfarsit: null,
+                    Status: "Completat")
+            };
+
+            var result = await aiSummaryService.GenerateTripSummaryAsync(
+                tripTitle: "City break Paris",
+                destination: "Paris, Franța",
+                startDate: new DateTime(2027, 5, 10),
+                endDate: new DateTime(2027, 5, 12),
+                activities: activities,
+                cancellationToken: ct);
+
+            return Json(result);
+        }
+#endif
 
         public IActionResult Privacy()
         {
