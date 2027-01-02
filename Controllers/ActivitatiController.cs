@@ -93,6 +93,7 @@ namespace TripPlanner.Controllers
                 return Forbid();
 
             ViewBag.CanManage = CanManageTrip(activitate.Calatorie, userId, isAdmin);
+            ViewBag.CanUpdateStatus = ViewBag.CanManage || activitate.UtilizatorAtribuitId == userId;
             ViewBag.IsImageMedia = mediaEmbedService.IsImagePath(activitate.MediaPath);
             ViewBag.IsVideoMedia = mediaEmbedService.IsVideoPath(activitate.MediaPath);
             ViewBag.MediaTypeMap = activitate.MediaItems.ToDictionary(
@@ -193,6 +194,12 @@ namespace TripPlanner.Controllers
                 {
                     ModelState.AddModelError(nameof(mediaEmbedUrls), embedError ?? $"Linkul embed nu este valid: {rawEmbed}");
                 }
+            }
+
+            if (!string.IsNullOrWhiteSpace(activitate.UtilizatorAtribuitId) && !await IsTripParticipantAsync(activitate.CalatorieId, activitate.UtilizatorAtribuitId, cancellationToken))
+            {
+                ModelState.AddModelError(nameof(activitate.UtilizatorAtribuitId),
+                    "You can only assign an activity to a participant of the trip.");
             }
 
             if (!ModelState.IsValid)
@@ -324,6 +331,12 @@ namespace TripPlanner.Controllers
                 }
             }
 
+            if (!string.IsNullOrWhiteSpace(formModel.UtilizatorAtribuitId) && !await IsTripParticipantAsync(existing.CalatorieId, formModel.UtilizatorAtribuitId, cancellationToken))
+            {
+                ModelState.AddModelError(nameof(formModel.UtilizatorAtribuitId),
+                    "You can only assign an activity to a participant of the trip.");
+            }
+
             if (!ModelState.IsValid)
             {
                 foreach (var path in newlySavedPaths)
@@ -385,6 +398,42 @@ namespace TripPlanner.Controllers
             }
 
             return RedirectToAction(nameof(Details), new { id = existing.Id });
+        }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> UpdateStatus(int id, Status status, CancellationToken cancellationToken = default)
+        {
+            var userId = userdb.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+                return Challenge();
+
+            var activitate = await db.Activitati
+                .Include(a => a.Calatorie)
+                    .ThenInclude(c => c!.Participanti)
+                .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+
+            if (activitate == null || activitate.Calatorie == null)
+                return NotFound();
+
+            var isAdmin = User.IsInRole("Administrator");
+            var canManage = CanManageTrip(activitate.Calatorie, userId, isAdmin);
+            var isAssignedToUser = activitate.UtilizatorAtribuitId == userId;
+
+            if (!canManage && !isAssignedToUser)
+                return Forbid();
+
+            if (!Enum.IsDefined(status))
+                return BadRequest();
+
+            activitate.Status = status;
+            activitate.DataUltimeiModificari = DateTime.UtcNow;
+
+            await db.SaveChangesAsync(cancellationToken);
+
+            TempData["StatusMessage"] = "Status updated.";
+
+            return RedirectToAction(nameof(Details), new { id = activitate.Id });
         }
 
         public async Task<IActionResult> Delete(int? id)
@@ -485,8 +534,23 @@ namespace TripPlanner.Controllers
                 })
                 .ToListAsync();
 
+            var statusItems = Enum.GetValues<Status>()
+                .Select(s => new SelectListItem
+                {
+                 Value = s.ToString(),
+                 Text = s switch
+                {
+                    Status.DeFacut => "To Do",
+                    Status.InDesfasurare => "In Progress",
+                    Status.Finalizata => "Done",
+                    _ => s.ToString()
+                }
+                })
+                .ToList();
+
+            ViewBag.StatusList = new SelectList(statusItems, "Value", "Text", selectedStatus.ToString());
+
             ViewBag.Utilizatori = new SelectList(participants, "Value", "Text", selectedUserId);
-            ViewBag.StatusList = new SelectList(Enum.GetValues<Status>(), selectedStatus);
         }
 
         private static bool CanManageTrip(Calatorie calatorie, string userId, bool isAdmin)
@@ -497,6 +561,16 @@ namespace TripPlanner.Controllers
             return calatorie.Participanti.Any(p =>
                 p.UtilizatorId == userId &&
                 string.Equals(p.Rol, "Organizator", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private async Task<bool> IsTripParticipantAsync(int calatorieId, string? utilizatorId, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(utilizatorId))
+                return true;
+
+            return await db.ParticipantiCalatorii
+                .AsNoTracking()
+                .AnyAsync(p => p.CalatorieId == calatorieId && p.UtilizatorId == utilizatorId, cancellationToken);
         }
     }
 }
